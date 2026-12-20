@@ -1,0 +1,7 @@
+# Build output
+*.iso
+*.iso.sig
+*.sha256
+work/
+out/
+*.log
