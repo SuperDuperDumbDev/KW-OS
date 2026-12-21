@@ -42,8 +42,16 @@ sed -i 's/^iso_application=.*/iso_application="KW OS Live Environment"/' "$PROFI
 
 # Add the KW OS package selection without discarding Archiso's required packages.
 cat "$ROOT_DIR/iso/packages.x86_64" >> "$PROFILE_DIR/packages.x86_64"
-# Merge package selections without duplicates while preserving upstream order.
-awk 'NF && !/^#/ && !seen[$0]++ { print }' "$PROFILE_DIR/packages.x86_64" > "$PROFILE_DIR/packages.x86_64.tmp"
+# Remove large optional rescue/VM packages inherited from Archiso releng.
+# Keep the desktop, firmware, graphics, networking, and disk tools needed by KW OS.
+if [[ -f "$ROOT_DIR/iso/packages.remove" ]]; then
+  awk '
+    NR == FNR { if (NF && $1 !~ /^#/) remove[$1] = 1; next }
+    NF && $1 !~ /^#/ && !remove[$1] && !seen[$1]++ { print }
+  ' "$ROOT_DIR/iso/packages.remove" "$PROFILE_DIR/packages.x86_64" > "$PROFILE_DIR/packages.x86_64.tmp"
+else
+  awk 'NF && !/^#/ && !seen[$0]++ { print }' "$PROFILE_DIR/packages.x86_64" > "$PROFILE_DIR/packages.x86_64.tmp"
+fi
 mv "$PROFILE_DIR/packages.x86_64.tmp" "$PROFILE_DIR/packages.x86_64"
 echo "Effective live-image package count: $(grep -cEv '^(#|$)' "$PROFILE_DIR/packages.x86_64")"
 
