@@ -14,7 +14,7 @@ Steam requires the Arch Linux `multilib` repository. The ISO build enables that 
 
 Installing Proton or Wine does not guarantee that every Windows game will run or achieve native performance. Results depend on the game, GPU, Vulkan driver, CPU, kernel, anti-cheat support, and game-specific configuration.
 
-Vendor Vulkan drivers are not bundled indiscriminately in the live image. The installed-system gaming setup must select the correct 64-bit and 32-bit graphics driver packages for the detected GPU (AMD, Intel, or NVIDIA) before promising Vulkan gaming support.
+The x86_64 live image includes Mesa OpenGL support, the Vulkan loader and diagnostic tools, plus AMD (`vulkan-radeon`) and Intel (`vulkan-intel`) Vulkan drivers in both 64-bit and 32-bit variants for Steam compatibility. NVIDIA proprietary Vulkan support is intentionally not bundled as a fixed driver: `nvidia-utils` and its 32-bit counterpart must match the NVIDIA kernel driver selected for the target system. Nouveau/NVK is a separate open-source NVIDIA path and is not treated as equivalent to the proprietary driver.
 
 Steam downloads its Proton runtime when the user enables or selects Steam Play and launches a compatible game. An internet connection and sufficient storage are required. Proton versions should be updated through Steam rather than frozen into the ISO.
 
