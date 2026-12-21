@@ -58,5 +58,7 @@ jobs:
                 exit 1
               fi
             done < <(awk 'NF && $1 !~ /^#/ { print $1 }' /workspace/iso/packages.x86_64)
-            echo "All selected packages are available."
+            pacman -S --noconfirm lua
+            luac -p /workspace/iso/profile/airootfs/etc/skel/.config/hypr/hyprland.lua
+            echo "All selected packages are available; Hyprland Lua syntax is valid."
           '
