@@ -1,5 +1,7 @@
 # Packages inherited from Archiso releng that are not needed in the KW OS desktop live image.
 # Disk and filesystem tools needed for future installer work are deliberately retained.
+# Replace the all-vendor firmware meta package with common PC GPU/Wi-Fi firmware.
+linux-firmware
 clonezilla
 cloud-init
 ddrescue
