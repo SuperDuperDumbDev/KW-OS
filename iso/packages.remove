@@ -1,0 +1,15 @@
+# Packages inherited from Archiso releng that are not needed in the KW OS desktop live image.
+# Disk and filesystem tools needed for future installer work are deliberately retained.
+clonezilla
+cloud-init
+ddrescue
+fsarchiver
+hyperv
+linux-firmware-marvell
+memtest86+
+memtest86+-efi
+open-vm-tools
+partclone
+partimage
+qemu-guest-agent
+virtualbox-guest-utils-nox
