@@ -19,7 +19,7 @@ jobs:
         run: |
           pacman -Sy --noconfirm archlinux-keyring
           pacman -Syu --noconfirm
-          pacman -S --needed --noconfirm base-devel cmake extra-cmake-modules qt6-base qt6-declarative qt6-tools kcmutils kirigami
+          pacman -S --needed --noconfirm gcc make binutils pkgconf cmake extra-cmake-modules qt6-base qt6-declarative qt6-tools kcmutils kirigami
       - name: Download source archive
         run: |
           mkdir -p /workspace/source
