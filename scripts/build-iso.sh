@@ -60,6 +60,13 @@ if [[ -d "$ROOT_DIR/iso/profile/airootfs" ]]; then
   cp -a "$ROOT_DIR/iso/profile/airootfs/." "$PROFILE_DIR/airootfs/"
 fi
 
+# Compile and install the KDE System Settings Learning Center into the live image.
+# Build-only toolchains remain in this cloud container; only the KCM plugin and
+# its desktop metadata are copied into the airootfs overlay.
+if [[ -f "$ROOT_DIR/learning-center/build.sh" ]]; then
+  bash "$ROOT_DIR/learning-center/build.sh" "$PROFILE_DIR/airootfs"
+fi
+
 # Enable services in the image without relying on deprecated Archiso hooks.
 WANTS_DIR="$PROFILE_DIR/airootfs/etc/systemd/system/multi-user.target.wants"
 mkdir -p "$WANTS_DIR"
