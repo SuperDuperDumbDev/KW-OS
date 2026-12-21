@@ -2,34 +2,54 @@
 
 **Power without clutter.**
 
-KW OS is an early-stage Arch Linux-based gaming operating-system project. Its primary target is x86_64 desktops, laptops, and handheld PCs, with AArch64 (64-bit ARM) support planned for selected Raspberry Pi boards and ARM PCs.
+KW OS is an early-stage Arch Linux-based operating-system project for x86_64
+desktops, laptops, and handheld PCs. Its goal is a minimal KDE Plasma system
+with a polished, controller-friendly gaming experience.
 
-The project is designed around KDE Plasma, Wayland where supported, a minimal graphite-and-silver visual identity, and a controller-friendly gaming experience.
+## Design principles
 
-## Planned platforms
+- **Minimal by default:** only the desktop, hardware essentials, networking,
+  audio, and core utilities in the base install. Optional apps and gaming tools
+  should be opt-in rather than bundled bloat.
+- **Calm interface:** graphite/near-black surfaces, restrained silver accents,
+  clear typography, and no cluttered setup screens.
+- **User choice:** a branded installer should offer safe install-alongside and
+  manual partitioning paths for users who want to keep Windows or another OS.
+- **Safety first:** never silently format or overwrite an existing OS or
+  partition. Show all proposed disk changes and require explicit confirmation.
 
-- **x86_64:** Primary edition for desktops, laptops, and handheld PCs.
-- **AArch64 / ARM64:** Separate platform effort with these initial development targets:
-  - Raspberry Pi 4 Model B
-  - Raspberry Pi 5
-  - Lenovo ThinkPad X13s (experimental laptop target)
+## Platforms
 
-These ARM devices are roadmap targets, not validated or officially supported yet. Device-specific firmware, boot methods, drivers, and package availability must be tested. Raspberry Pi and ARM PC hardware may require distinct images and configuration.
+- **x86_64:** primary target for desktops, laptops, and handheld PCs.
+- **AArch64 / ARM64:** future targets include Raspberry Pi 4 Model B,
+  Raspberry Pi 5, and Lenovo ThinkPad X13s. These are roadmap targets, not
+  validated or officially supported yet.
 
-## Planned system
+## System direction
 
-- Arch Linux base for x86_64; ARM platform will use a compatible ARM Linux package/build ecosystem.
-- KDE Plasma desktop, with Wayland where the device's graphics stack supports it.
-- Linux kernel choices appropriate to each platform; device-specific kernels may be required on ARM.
-- AMD, NVIDIA, and Intel graphics support on compatible x86_64 systems; ARM graphics support depends on device drivers.
-- Btrfs filesystem proposal where supported.
+- Arch Linux base on x86_64.
+- KDE Plasma with Wayland where supported.
+- Linux kernel and firmware appropriate to the hardware.
+- AMD, NVIDIA, and Intel graphics support on compatible x86_64 systems.
+- PipeWire audio and NetworkManager.
+- Btrfs support, with filesystem choice presented clearly during installation.
 - Curated rolling-release update model.
-- Calamares graphical installer (planned; not production-ready).
-- Gaming stack: Steam, Proton, Gamescope, MangoHud, GameMode, and Lutris where architecture and hardware support allow.
+- Calamares is the intended graphical installer; its branded UI, partition
+  workflows, bootloader integration, and dual-boot behavior are not implemented
+  or validated yet.
+- Steam, Proton, Gamescope, MangoHud, GameMode, Lutris, and other gaming tools
+  are optional planned additions, not part of the minimal base install.
 
 ## Current status
 
-This repository is an engineering scaffold, not yet a tested or production-ready operating system. The ISO build workflow and profiles still require validation, and the graphical installer is not complete. Any generated image must be tested in an emulator/virtual machine or on supported test hardware before being considered bootable or installable.
+A preview x86_64 ISO has been built and published. It is an early development
+image, not a production-ready OS. The live-image package selection is being
+trimmed. The graphical installer and dual-boot support remain under development;
+do not use this preview to modify important disks or assume Windows/another OS
+will be preserved.
+
+See [the installer requirements](docs/INSTALLER.md) for the welcome-screen,
+minimal-install, and dual-boot safety specification.
 
 ## Motto
 
