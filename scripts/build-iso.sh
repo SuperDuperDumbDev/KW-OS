@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+PROFILE_SOURCE="/usr/share/archiso/configs/releng"
+WORK_DIR="${ROOT_DIR}/.work/archiso"
+OUTPUT_DIR="${ROOT_DIR}/out"
+PROFILE_DIR="${ROOT_DIR}/.work/profile"
+
+if [[ "$(uname -m)" != "x86_64" ]]; then
+  echo "KW OS x86_64 images must be built on an x86_64 runner." >&2
+  exit 1
+fi
+
+if [[ ! -d "$PROFILE_SOURCE" ]]; then
+  echo "Archiso releng profile not found. Install the archiso package first." >&2
+  exit 1
+fi
+
+rm -rf "$WORK_DIR" "$PROFILE_DIR"
+mkdir -p "$WORK_DIR" "$OUTPUT_DIR"
+cp -a "$PROFILE_SOURCE" "$PROFILE_DIR"
+
+# Give the official Archiso releng profile KW OS identity.
+sed -i 's/^iso_name=.*/iso_name="kwos"/' "$PROFILE_DIR/profiledef.sh"
+sed -i 's/^iso_publisher=.*/iso_publisher="KW OS Project"/' "$PROFILE_DIR/profiledef.sh"
+sed -i 's/^iso_application=.*/iso_application="KW OS Live Environment"/' "$PROFILE_DIR/profiledef.sh"
+
+# Add the KW OS package selection without discarding Archiso's required packages.
+cat "$ROOT_DIR/iso/packages.x86_64" >> "$PROFILE_DIR/packages.x86_64"
+
+# Apply the repository's live-root filesystem overlay.
+if [[ -d "$ROOT_DIR/iso/profile/airootfs" ]]; then
+  cp -a "$ROOT_DIR/iso/profile/airootfs/." "$PROFILE_DIR/airootfs/"
+fi
+
+echo "Starting KW OS x86_64 ISO build..."
+mkarchiso -v -w "$WORK_DIR" -o "$OUTPUT_DIR" "$PROFILE_DIR"
+
+echo "Build finished. Output files:"
+find "$OUTPUT_DIR" -maxdepth 1 -type f -name '*.iso' -printf '%f (%s bytes)\n'
