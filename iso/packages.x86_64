@@ -1,5 +1,6 @@
 # KW OS x86_64 live-image additions.
-# Include Windows-game compatibility plus 64-bit and 32-bit graphics runtimes.
+# Include KDE Plasma as default and a separate Hyprland session for Hipster mode.
+# Include 64-bit and 32-bit graphics runtimes for gaming.
 # AMD and Intel Mesa Vulkan drivers are included; NVIDIA proprietary drivers
 # must match the installed kernel and are selected separately.
 plasma-desktop
@@ -9,6 +10,16 @@ konsole
 dolphin
 networkmanager
 plasma-nm
+hyprland
+xdg-desktop-portal-hyprland
+waybar
+wofi
+mako
+hyprpaper
+foot
+polkit-gnome
+qt5-wayland
+qt6-wayland
 mesa
 libglvnd
 lib32-mesa
