@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=KW OS default wallpaper
+Comment=Apply the KW OS purple wallpaper on first desktop login
+Exec=/usr/local/bin/kwos-set-default-wallpaper
+OnlyShowIn=KDE;
+X-KDE-autostart-after=panel
+NoDisplay=true
