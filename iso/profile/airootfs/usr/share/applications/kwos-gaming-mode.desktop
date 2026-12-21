@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=KW OS Gaming Mode
+Comment=Open Steam directly in Big Picture mode
+Exec=steam -bigpicture
+Icon=applications-games
+Terminal=false
+Categories=Game;
+StartupNotify=true
