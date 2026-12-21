@@ -1,0 +1,26 @@
+window {
+    margin: 0;
+    border: 2px solid #8f4bc4;
+    border-radius: 10px;
+    background-color: #160d20;
+    color: #eee5f7;
+    font-family: Inter, sans-serif;
+}
+
+#input {
+    margin: 10px;
+    border: none;
+    border-radius: 6px;
+    background-color: #281638;
+    color: #ffffff;
+}
+
+#inner-box, #outer-box {
+    margin: 6px;
+    padding: 4px;
+}
+
+#entry:selected {
+    background-color: #54227d;
+    border-radius: 6px;
+}
