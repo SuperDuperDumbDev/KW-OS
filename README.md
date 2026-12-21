@@ -33,7 +33,7 @@ with a polished, controller-friendly gaming experience.
 - AMD, NVIDIA, and Intel graphics support on compatible x86_64 systems.
 - PipeWire audio and NetworkManager.
 - Btrfs support, with filesystem choice presented clearly during installation.
-- Curated rolling-release update model.
+- Three planned operating modes: Normal KDE desktop, reversible Lite desktop for low-end devices, and Gaming mode with Steam Big Picture plus a return-to-Plasma path. See [operating modes](docs/MODES.md).\n- Curated rolling-release update model.
 - Calamares is the intended graphical installer; its branded UI, partition
   workflows, bootloader integration, and dual-boot behavior are not implemented
   or validated yet.
