@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+wallpaper="/usr/share/wallpapers/KW-OS/contents/images/1920x1080.svg"
+marker="${XDG_CONFIG_HOME:-$HOME/.config}/kwos-default-wallpaper-set"
+
+[[ -f "$marker" ]] && exit 0
+[[ -r "$wallpaper" ]] || exit 0
+
+apply_tool="$(command -v plasma-apply-wallpaperimage || true)"
+[[ -n "$apply_tool" ]] || exit 0
+
+mkdir -p "$(dirname "$marker")"
+if "$apply_tool" "$wallpaper"; then
+  : > "$marker"
+fi
