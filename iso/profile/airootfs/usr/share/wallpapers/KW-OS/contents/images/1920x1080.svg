@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <radialGradient id="purple" cx="50%" cy="48%" r="72%">
+      <stop offset="0" stop-color="#31005b"/>
+      <stop offset="0.48" stop-color="#1b0034"/>
+      <stop offset="1" stop-color="#08000f"/>
+    </radialGradient>
+    <linearGradient id="wordmark" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a64cff"/>
+      <stop offset="1" stop-color="#c05cff"/>
+    </linearGradient>
+    <filter id="softGlow" x="-30%" y="-80%" width="160%" height="260%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#purple)"/>
+  <text x="960" y="565" text-anchor="middle"
+        font-family="Inter, Arial, sans-serif" font-size="108"
+        font-style="italic" font-weight="800" letter-spacing="5"
+        fill="#a94cff" opacity=".28" filter="url(#softGlow)">KW OS</text>
+  <text x="960" y="565" text-anchor="middle"
+        font-family="Inter, Arial, sans-serif" font-size="108"
+        font-style="italic" font-weight="800" letter-spacing="5"
+        fill="url(#wordmark)">KW OS</text>
+</svg>
