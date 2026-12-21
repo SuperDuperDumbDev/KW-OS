@@ -51,6 +51,26 @@ jobs:
               bash scripts/build-iso.sh
             '
 
+      - name: Enforce GitHub Release asset size limit
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          images=(out/*.iso)
+          if (( ${#images[@]} == 0 )); then
+            echo "No ISO was produced by the build." >&2
+            exit 1
+          fi
+          max_bytes=2147483647
+          for image in "${images[@]}"; do
+            size="$(stat -c '%s' "$image")"
+            echo "$image: $size bytes"
+            if (( size > max_bytes )); then
+              echo "ISO exceeds GitHub Releases' 2 GiB per-file limit." >&2
+              exit 1
+            fi
+          done
+
       - name: Generate SHA-256 checksum
         shell: bash
         run: |
