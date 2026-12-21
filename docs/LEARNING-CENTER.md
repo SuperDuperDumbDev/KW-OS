@@ -95,9 +95,11 @@ The in-System-Settings module should provide:
 
 ## Implementation status
 
-The guide and an initial KDE Frameworks 6 QML KCM source scaffold are committed
-under `learning-center/`. The KCM is not yet wired into the ISO build, compiled,
-or tested inside System Settings. The first version includes searchable Hipster
-shortcuts and mode guidance; a guided first-run tour and per-user progress
-tracking remain future work. Do not advertise the module as available until it
-is integrated into the image and verified in System Settings.
+The guide and KDE Frameworks 6 QML KCM source are committed under
+`learning-center/`. The module now compiles successfully in GitHub Actions, and
+`learning-center/build.sh` can install its plugin and desktop metadata into an
+Archiso airootfs overlay. It is not yet integrated into the ISO build or tested
+inside a running System Settings session. The first version includes searchable
+Hipster shortcuts and mode guidance; a guided first-run tour and per-user
+progress tracking remain future work. Do not advertise the module as available
+until it is integrated into the image and verified in System Settings.
