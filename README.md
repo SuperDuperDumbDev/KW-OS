@@ -35,8 +35,11 @@ with a controller-friendly gaming experience and a customizable Hyprland session
 - PipeWire audio and NetworkManager.
 - Btrfs support, with filesystem choice presented clearly during installation.
 - Four planned operating modes: Normal (KDE Plasma), Lite (low-resource KDE
-  profile), Gaming (Steam Big Picture), and Hipster (Hyprland). See
-  [operating modes](docs/MODES.md).
+  profile), Gaming (Steam Big Picture), and Hipster (Hyprland). The preview live
+  image now includes a Big Picture launcher and a starter Hyprland session; the
+  unified selector and reversible Lite profile are still under development.
+  See [operating modes](docs/MODES.md) and the
+  [Hipster mode guide](docs/HIPSTER-MODE.md).
 - Curated rolling-release update model.
 - Calamares is the intended graphical installer; its branded UI, partition
   workflows, bootloader integration, and dual-boot behavior are not implemented
