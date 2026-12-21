@@ -81,7 +81,7 @@ jobs:
             echo "No ISO was produced by the build." >&2
             exit 1
           fi
-          sha256sum "${images[@]}" > out/SHA256SUMS
+          (cd out && sha256sum *.iso > SHA256SUMS)
 
       - name: Upload ISO and checksum
         uses: actions/upload-artifact@v4
