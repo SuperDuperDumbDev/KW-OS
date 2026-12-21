@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "KW OS"
+      }
+    ],
+    "Id": "KW-OS",
+    "License": "CC0-1.0",
+    "Name": "KW OS Purple"
+  }
+}
