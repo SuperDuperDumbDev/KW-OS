@@ -1,0 +1,23 @@
+# KW OS gaming compatibility
+
+## Windows game compatibility
+
+The x86_64 live image includes Steam and Wine:
+
+- **Steam** provides Valve's Steam Play interface.
+- **Proton** is managed and downloaded by the Steam client; it is not a separate system-wide Arch package that KW OS should bundle manually. Steam's Proton Experimental compatibility tool is enabled by default in the client.
+- **Wine**, **Wine Gecko**, and **Wine Mono** provide compatibility support for Windows applications and non-Steam games.
+
+Steam requires the Arch Linux `multilib` repository. The ISO build enables that repository in its isolated Archiso profile; it does not change the user's host system.
+
+## Performance and compatibility
+
+Installing Proton or Wine does not guarantee that every Windows game will run or achieve native performance. Results depend on the game, GPU, Vulkan driver, CPU, kernel, anti-cheat support, and game-specific configuration.
+
+Vendor Vulkan drivers are not bundled indiscriminately in the live image. The installed-system gaming setup must select the correct 64-bit and 32-bit graphics driver packages for the detected GPU (AMD, Intel, or NVIDIA) before promising Vulkan gaming support.
+
+Steam downloads its Proton runtime when the user enables or selects Steam Play and launches a compatible game. An internet connection and sufficient storage are required. Proton versions should be updated through Steam rather than frozen into the ISO.
+
+## Image scope
+
+These packages currently belong to the x86_64 live-image package selection. The repository still does not have a production-ready installer or installed-system package profile, so this must not be described as proof that a completed installation already exists.
