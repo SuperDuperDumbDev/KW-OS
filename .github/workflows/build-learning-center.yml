@@ -1,0 +1,45 @@
+name: Build KW OS Learning Center KCM
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "learning-center/**"
+      - ".github/workflows/build-learning-center.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container: archlinux:latest
+    steps:
+      - name: Install KDE build dependencies
+        run: |
+          pacman -Sy --noconfirm archlinux-keyring
+          pacman -Syu --noconfirm
+          pacman -S --needed --noconfirm base-devel cmake extra-cmake-modules qt6-base qt6-declarative qt6-tools kcmutils kirigami
+      - name: Download source archive
+        run: |
+          mkdir -p /workspace/source
+          curl --fail --location --retry 3 \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/SuperDuperDumbDev/KW-OS/tarball/main" \
+            | tar -xz --strip-components=1 -C /workspace/source
+      - name: Configure and compile KCM
+        run: |
+          set -euo pipefail
+          cmake -S /workspace/source/learning-center -B /workspace/build \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+          cmake --build /workspace/build --parallel "$(nproc)"
+          DESTDIR=/workspace/stage cmake --install /workspace/build
+          test -n "$(find /workspace/stage/usr -type f -o -type l)"
+          find /workspace/stage/usr -type f -o -type l
+      - name: Upload compiled KCM
+        uses: actions/upload-artifact@v4
+        with:
+          name: kwos-learning-center-kcm
+          path: /workspace/stage/usr
+          if-no-files-found: error
+          retention-days: 7
