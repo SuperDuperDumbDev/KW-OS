@@ -1,0 +1,62 @@
+name: Validate KW OS profile
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/validate-profile.yml"
+      - "iso/**"
+      - "scripts/**"
+      - "docs/MODES.md"
+      - "README.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kwos-profile-validation
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate x86_64 packages and profile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Download KW OS source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/source"
+          curl --fail --location --retry 3 \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/SuperDuperDumbDev/KW-OS/tarball/main" \
+            | tar -xz --strip-components=1 -C "$GITHUB_WORKSPACE/source"
+          cp -a "$GITHUB_WORKSPACE/source/." "$GITHUB_WORKSPACE/"
+
+      - name: Run local profile checks
+        run: bash scripts/check-profile.sh
+
+      - name: Verify every selected package exists in Arch repositories
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull archlinux:latest
+          docker run --rm -v "$GITHUB_WORKSPACE:/workspace:ro" archlinux:latest bash -euo pipefail -c '
+            pacman -Sy --noconfirm archlinux-keyring
+            if ! grep -qE "^[[:space:]]*\\[multilib\\]" /etc/pacman.conf; then
+              sed -i "/^\\[multilib\\]/,/^Include/ s/^#//" /etc/pacman.conf
+            fi
+            if ! grep -qE "^[[:space:]]*\\[multilib\\]" /etc/pacman.conf; then
+              printf "\\n[multilib]\\nInclude = /etc/pacman.d/mirrorlist\\n" >> /etc/pacman.conf
+            fi
+            pacman -Sy --noconfirm
+            while IFS= read -r package; do
+              [[ -z "$package" || "$package" == \\#* ]] && continue
+              pacman -Si "$package" >/dev/null || {
+                echo "Package not found in enabled Arch repositories: $package" >&2
+                exit 1
+              }
+            done < /workspace/iso/packages.x86_64
+            echo "All selected packages are available."
+          '
