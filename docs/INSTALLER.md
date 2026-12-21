@@ -74,3 +74,30 @@ and failure/recovery paths.
 - Progress and errors are visible and understandable.
 - Keyboard navigation, readable contrast, and sensible scaling on laptop and
   handheld displays.
+
+## Implementation gate: Calamares integration
+
+Calamares is the selected installer framework, but it is not yet part of the live image.
+Do not add a launcher that points to a missing executable, and do not advertise installation
+as available until the complete installer is present and tested.
+
+Before enabling it in an ISO, the build must:
+
+- Pin and verify the Calamares source/package recipe and its dependencies; do not assume
+  it is available from the official Arch repositories.
+- Package KW OS configuration separately under `/etc/calamares`, including
+  `settings.conf`, module configuration, and a dedicated KW OS branding component.
+- Validate the configuration against the exact Calamares version shipped in the ISO.
+- Confirm the selected module implementations exist in that build (especially
+  partitioning, unpacking, fstab, initramfs, display manager, and bootloader modules).
+- Run installation tests in disposable UEFI virtual machines with empty disks and with
+  existing Windows/Linux installations. Never use a real user's disk for early tests.
+
+The welcome page must clearly offer **Try KW OS** and **Install KW OS**. The installer must
+show a clear final partition summary and require confirmation before any disk write.
+"Install alongside" may only be offered when the partition layout is understood and the
+resize operation is supported; otherwise direct the user to manual partitioning or stop safely.
+Keep the existing OS boot files and EFI System Partition intact. Never promise that every
+Windows, encryption, RAID, or OEM recovery layout is supported.
+
+Until these gates pass, the ISO remains a live preview rather than an installable release.
