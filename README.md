@@ -2,27 +2,31 @@
 
 **Power without clutter.**
 
-KW OS is an early-stage Arch Linux-based gaming desktop project for x86_64 desktops, laptops, and handheld PCs. It is designed around KDE Plasma, Wayland, a minimal graphite-and-silver visual identity, and a controller-friendly gaming experience.
+KW OS is an early-stage Arch Linux-based gaming operating-system project. Its primary target is x86_64 desktops, laptops, and handheld PCs, with AArch64 (64-bit ARM) support planned for compatible Raspberry Pi boards and ARM PCs.
+
+The project is designed around KDE Plasma, Wayland where supported, a minimal graphite-and-silver visual identity, and a controller-friendly gaming experience.
+
+## Planned platforms
+
+- **x86_64:** Primary edition for desktops, laptops, and handheld PCs.
+- **AArch64 / ARM64:** Separate platform effort for supported Raspberry Pi boards and compatible ARM laptops/desktops. Device-specific firmware, boot methods, drivers, and package availability must be validated.
+
+ARM support will not be a single universal image. Raspberry Pi and ARM PC hardware may require distinct images and configuration.
+
+## Planned system
+
+- Arch Linux base for x86_64; ARM platform will use a compatible ARM Linux package/build ecosystem.
+- KDE Plasma desktop, with Wayland where the device's graphics stack supports it.
+- Linux kernel choices appropriate to each platform; device-specific kernels may be required on ARM.
+- AMD, NVIDIA, and Intel graphics support on compatible x86_64 systems; ARM graphics support depends on device drivers.
+- Btrfs filesystem proposal where supported.
+- Curated rolling-release update model.
+- Calamares graphical installer (planned; not production-ready).
+- Gaming stack: Steam, Proton, Gamescope, MangoHud, GameMode, and Lutris where architecture and hardware support allow.
 
 ## Current status
 
-This repository is an engineering scaffold, not yet a tested or production-ready operating system. The ISO build workflow and profile still require validation, and the graphical installer is not complete. Any generated ISO must be tested in a virtual machine before being considered bootable or installable.
-
-## Planned platform
-
-- Arch Linux base
-- x86_64 hardware
-- KDE Plasma on Wayland
-- Linux default kernel with Linux LTS fallback
-- AMD, NVIDIA, and Intel graphics support
-- Btrfs filesystem proposal
-- Curated rolling-release update model
-- Calamares graphical installer (planned)
-- Gaming stack: Steam, Proton, Gamescope, MangoHud, GameMode, and Lutris
-
-## Build
-
-The cloud build workflow is intended to run through GitHub Actions using Archiso in an Arch Linux container. Build instructions and the profile will be added as the project scaffold is completed.
+This repository is an engineering scaffold, not yet a tested or production-ready operating system. The ISO build workflow and profiles still require validation, and the graphical installer is not complete. Any generated image must be tested in an emulator/virtual machine or on supported test hardware before being considered bootable or installable.
 
 ## Motto
 
