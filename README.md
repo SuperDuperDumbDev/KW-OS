@@ -3,8 +3,8 @@
 **Power without clutter.**
 
 KW OS is an early-stage Arch Linux-based operating-system project for x86_64
-desktops, laptops, and handheld PCs. Its goal is a minimal KDE Plasma system
-with a polished, controller-friendly gaming experience.
+desktops, laptops, and handheld PCs. Its goal is a minimal, polished desktop
+with a controller-friendly gaming experience and a customizable Hyprland session.
 
 ## Design principles
 
@@ -12,7 +12,7 @@ with a polished, controller-friendly gaming experience.
   audio, and core utilities in the base install. Optional apps and gaming tools
   should be opt-in rather than bundled bloat.
 - **Calm interface:** graphite/near-black surfaces, restrained silver accents,
-  clear typography, and no cluttered setup screens.
+  clear typography, and KW OS's purple visual identity.
 - **User choice:** a branded installer should offer safe install-alongside and
   manual partitioning paths for users who want to keep Windows or another OS.
 - **Safety first:** never silently format or overwrite an existing OS or
@@ -28,17 +28,21 @@ with a polished, controller-friendly gaming experience.
 ## System direction
 
 - Arch Linux base on x86_64.
-- KDE Plasma with Wayland where supported.
+- KDE Plasma as the default desktop, with Wayland where supported.
+- Hyprland as the separate desktop session for Hipster mode.
 - Linux kernel and firmware appropriate to the hardware.
 - AMD, NVIDIA, and Intel graphics support on compatible x86_64 systems.
 - PipeWire audio and NetworkManager.
 - Btrfs support, with filesystem choice presented clearly during installation.
-- Three planned operating modes: Normal KDE desktop, reversible Lite desktop for low-end devices, and Gaming mode with Steam Big Picture plus a return-to-Plasma path. See [operating modes](docs/MODES.md).\n- Curated rolling-release update model.
+- Four planned operating modes: Normal (KDE Plasma), Lite (low-resource KDE
+  profile), Gaming (Steam Big Picture), and Hipster (Hyprland). See
+  [operating modes](docs/MODES.md).
+- Curated rolling-release update model.
 - Calamares is the intended graphical installer; its branded UI, partition
   workflows, bootloader integration, and dual-boot behavior are not implemented
   or validated yet.
-- Steam, Proton, Gamescope, MangoHud, GameMode, Lutris, and other gaming tools
-  are optional planned additions, not part of the minimal base install.
+- Gaming tools such as Steam, Proton, Gamescope, MangoHud, GameMode, and Lutris
+  remain subject to packaging and testing decisions.
 
 ## Current status
 
@@ -48,9 +52,9 @@ trimmed. The graphical installer and dual-boot support remain under development;
 do not use this preview to modify important disks or assume Windows/another OS
 will be preserved.
 
-See [hardware requirements](docs/HARDWARE-REQUIREMENTS.md) for minimum and recommended
-PC specifications, and [the installer requirements](docs/INSTALLER.md) for the
-welcome-screen, minimal-install, and dual-boot safety specification.
+See [hardware requirements](docs/HARDWARE-REQUIREMENTS.md) for minimum and
+recommended PC specifications, and [installer requirements](docs/INSTALLER.md)
+for the welcome-screen, minimal-install, and dual-boot safety specification.
 
 ## Motto
 
