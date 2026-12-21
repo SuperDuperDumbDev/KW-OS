@@ -47,3 +47,13 @@ brightnessctl
 playerctl
 pavucontrol
 librsvg
+linux-firmware-amd
+linux-firmware-amdgpu
+linux-firmware-atheros
+linux-firmware-broadcom
+linux-firmware-cirrus
+linux-firmware-intel
+linux-firmware-mediatek
+linux-firmware-nvidia
+linux-firmware-radeon
+linux-firmware-realtek
