@@ -11,6 +11,11 @@ on:
 permissions:
   contents: write
 
+# Keep only the newest ISO build active; each fix otherwise queues another full build.
+concurrency:
+  group: kwos-x86_64-build
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build x86_64 ISO with Archiso
