@@ -34,7 +34,7 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
           cmake --build /workspace/build --parallel "$(nproc)"
           DESTDIR=/workspace/stage cmake --install /workspace/build
-          qmllint -I /usr/lib/qt6/qml /workspace/source/learning-center/src/ui/main.qml
+          /usr/lib/qt6/bin/qmllint -I /usr/lib/qt6/qml /workspace/source/learning-center/src/ui/main.qml
           test -n "$(find /workspace/stage/usr -type f -o -type l)"
           find /workspace/stage/usr -type f -o -type l
       - name: Upload compiled KCM
