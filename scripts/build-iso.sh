@@ -23,6 +23,18 @@ mkdir -p "$WORK_DIR" "$OUTPUT_DIR"
 rm -f "$OUTPUT_DIR"/*.iso "$OUTPUT_DIR"/SHA256SUMS
 cp -a "$PROFILE_SOURCE" "$PROFILE_DIR"
 
+# Enable multilib in the isolated image profile so Steam and its 32-bit
+# runtime dependencies can be resolved. Do not alter the build host.
+if grep -qE '^[[:space:]]*#\\[multilib\\]' "$PROFILE_DIR/pacman.conf"; then
+  sed -i '/^[[:space:]]*#\\[multilib\\]/,/^[[:space:]]*#Include[[:space:]]*=/ s/^[[:space:]]*#//' "$PROFILE_DIR/pacman.conf"
+elif ! grep -qE '^[[:space:]]*\\[multilib\\]' "$PROFILE_DIR/pacman.conf"; then
+  cat >> "$PROFILE_DIR/pacman.conf" <<'EOF'
+
+[multilib]
+Include = /etc/pacman.d/mirrorlist
+EOF
+fi
+
 # Give the official Archiso releng profile KW OS identity.
 sed -i 's/^iso_name=.*/iso_name="kwos"/' "$PROFILE_DIR/profiledef.sh"
 sed -i 's/^iso_publisher=.*/iso_publisher="KW OS Project"/' "$PROFILE_DIR/profiledef.sh"
