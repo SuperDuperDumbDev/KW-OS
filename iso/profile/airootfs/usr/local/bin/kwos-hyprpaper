@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+source_svg="/usr/share/wallpapers/KW-OS/contents/images/1920x1080.svg"
+cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/kwos"
+wallpaper="$cache_dir/default-wallpaper.png"
+config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/hypr"
+config="$config_dir/hyprpaper.conf"
+
+if [[ ! -s "$source_svg" ]]; then
+  echo "KW OS default wallpaper is missing: $source_svg" >&2
+  exit 1
+fi
+if ! command -v rsvg-convert >/dev/null 2>&1; then
+  echo "librsvg is required to render the KW OS wallpaper." >&2
+  exit 1
+fi
+
+mkdir -p "$cache_dir" "$config_dir"
+if [[ ! -s "$wallpaper" || "$source_svg" -nt "$wallpaper" ]]; then
+  rsvg-convert --format png --output "$wallpaper" "$source_svg"
+fi
+
+cat > "$config" <<EOF
+preload = $wallpaper
+wallpaper = ,$wallpaper
+splash = false
+EOF
+
+exec hyprpaper
