@@ -29,6 +29,26 @@ for package in plasma-desktop hyprland waybar wofi mako hyprpaper foot librsvg s
   }
 done
 
+for package in linux-firmware linux-firmware-marvell wine-gecko wine-mono; do
+  if grep -Fxq "$package" "$PACKAGES"; then
+    echo "Oversized or deferred package must not be in the live image: $package" >&2
+    exit 1
+  fi
+done
+for package in linux-firmware linux-firmware-marvell; do
+  grep -Fxq "$package" "$REMOVALS" || {
+    echo "Missing package exclusion: $package" >&2
+    exit 1
+  }
+done
+
+awk '
+  /^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
+  !/^[a-zA-Z0-9@._+-]+$/ { print "Invalid removal entry at line " NR ": " $0 > "/dev/stderr"; bad=1 }
+  seen[$0]++ { print "Duplicate removal entry: " $0 > "/dev/stderr"; bad=1 }
+  END { if (bad) exit 1 }
+' "$REMOVALS"
+
 bash -n "$ROOT_DIR/scripts/build-iso.sh"
 bash -n "$WALLPAPER_HELPER"
 grep -Fq "hl.config({" "$HYPRLAND_LUA"
