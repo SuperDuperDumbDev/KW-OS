@@ -1,0 +1,29 @@
+* {
+    font-family: "Inter", "Noto Sans", sans-serif;
+    font-size: 13px;
+    min-height: 0;
+}
+
+window#waybar {
+    background: rgba(13, 7, 20, 0.94);
+    color: #eee5f7;
+    border-bottom: 2px solid #6f35a8;
+}
+
+#workspaces button {
+    padding: 0 10px;
+    color: #bda9d0;
+    border-radius: 6px;
+}
+
+#workspaces button.active {
+    color: #ffffff;
+    background: #54227d;
+}
+
+#clock, #pulseaudio, #network, #battery, #tray, #window {
+    padding: 0 10px;
+    margin: 4px 2px;
+    border-radius: 6px;
+    background: rgba(75, 38, 100, 0.28);
+}
