@@ -34,7 +34,18 @@ jobs:
           [[ -n "$iso" ]] || { echo "No ISO found in build artifact." >&2; exit 1; }
           echo "ISO_PATH=$GITHUB_WORKSPACE/iso-artifact/${iso#./}" >> "$GITHUB_ENV"
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf socat tesseract-ocr
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf socat tesseract-ocr xorriso squashfs-tools
+
+      - name: Verify the Learning Center is installed in the ISO
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          xorriso -osirrox on -indev "$ISO_PATH" \
+            -extract /arch/x86_64/airootfs.sfs /tmp/kwos-airootfs.sfs
+          unsquashfs -ll /tmp/kwos-airootfs.sfs > /tmp/kwos-root-files.txt
+          grep -F "usr/lib/qt6/plugins/plasma/kcms/systemsettings/kcm_kwos_learningcenter.so" /tmp/kwos-root-files.txt
+          grep -F "usr/share/applications/kcm_kwos_learningcenter.desktop" /tmp/kwos-root-files.txt
+          echo "Learning Center KCM plugin and System Settings metadata are present in the ISO."
 
       - name: Boot ISO and look for the KW OS desktop
         shell: bash
