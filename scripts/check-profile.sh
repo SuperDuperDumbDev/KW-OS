@@ -4,9 +4,11 @@ set -Eeuo pipefail
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 PACKAGES="$ROOT_DIR/iso/packages.x86_64"
 WALLPAPER="$ROOT_DIR/iso/profile/airootfs/usr/share/wallpapers/KW-OS/contents/images/1920x1080.svg"
+HYPRLAND_LUA="$ROOT_DIR/iso/profile/airootfs/etc/skel/.config/hypr/hyprland.lua"
 
 [[ -s "$PACKAGES" ]] || { echo "Missing x86_64 package list" >&2; exit 1; }
 [[ -s "$WALLPAPER" ]] || { echo "Missing default KW OS wallpaper" >&2; exit 1; }
+[[ -s "$HYPRLAND_LUA" ]] || { echo "Missing modern Hyprland Lua configuration" >&2; exit 1; }
 
 # Catch malformed package lists and accidental duplicate entries.
 awk '
@@ -24,6 +26,8 @@ for package in plasma-desktop hyprland waybar wofi mako hyprpaper foot steam win
 done
 
 bash -n "$ROOT_DIR/scripts/build-iso.sh"
+grep -Fq "hl.config({" "$HYPRLAND_LUA"
+grep -Fq 'hl.bind("SUPER + D"' "$HYPRLAND_LUA"
 
 python - "$WALLPAPER" <<'PY'
 import sys
