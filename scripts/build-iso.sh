@@ -25,9 +25,9 @@ cp -a "$PROFILE_SOURCE" "$PROFILE_DIR"
 
 # Enable multilib in the isolated image profile so Steam and its 32-bit
 # runtime dependencies can be resolved. Do not alter the build host.
-if grep -qE '^[[:space:]]*#\\[multilib\\]' "$PROFILE_DIR/pacman.conf"; then
-  sed -i '/^[[:space:]]*#\\[multilib\\]/,/^[[:space:]]*#Include[[:space:]]*=/ s/^[[:space:]]*#//' "$PROFILE_DIR/pacman.conf"
-elif ! grep -qE '^[[:space:]]*\\[multilib\\]' "$PROFILE_DIR/pacman.conf"; then
+if grep -qE '^[[:space:]]*#\[multilib\]' "$PROFILE_DIR/pacman.conf"; then
+  sed -i '/^[[:space:]]*#\[multilib\]/,/^[[:space:]]*#Include[[:space:]]*=/ s/^[[:space:]]*#//' "$PROFILE_DIR/pacman.conf"
+elif ! grep -qE '^[[:space:]]*\[multilib\]' "$PROFILE_DIR/pacman.conf"; then
   cat >> "$PROFILE_DIR/pacman.conf" <<'EOF'
 
 [multilib]
