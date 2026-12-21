@@ -61,7 +61,7 @@ if [[ -d "$ROOT_DIR/iso/profile/airootfs" ]]; then
 fi
 
 # Compile and install the KDE System Settings Learning Center into the live image.
-# The helper installs its compiler toolchain only in this cloud container;
+# The helper installs base-devel and KDE build tools only in this cloud container;
 # only the KCM plugin and its desktop metadata enter the live-image overlay.
 if [[ -f "$ROOT_DIR/learning-center/build.sh" ]]; then
   bash "$ROOT_DIR/learning-center/build.sh" "$PROFILE_DIR/airootfs"
