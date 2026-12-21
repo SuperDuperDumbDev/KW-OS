@@ -2,16 +2,19 @@
 
 **Power without clutter.**
 
-KW OS is an early-stage Arch Linux-based gaming operating-system project. Its primary target is x86_64 desktops, laptops, and handheld PCs, with AArch64 (64-bit ARM) support planned for compatible Raspberry Pi boards and ARM PCs.
+KW OS is an early-stage Arch Linux-based gaming operating-system project. Its primary target is x86_64 desktops, laptops, and handheld PCs, with AArch64 (64-bit ARM) support planned for selected Raspberry Pi boards and ARM PCs.
 
 The project is designed around KDE Plasma, Wayland where supported, a minimal graphite-and-silver visual identity, and a controller-friendly gaming experience.
 
 ## Planned platforms
 
 - **x86_64:** Primary edition for desktops, laptops, and handheld PCs.
-- **AArch64 / ARM64:** Separate platform effort for supported Raspberry Pi boards and compatible ARM laptops/desktops. Device-specific firmware, boot methods, drivers, and package availability must be validated.
+- **AArch64 / ARM64:** Separate platform effort with these initial development targets:
+  - Raspberry Pi 4 Model B
+  - Raspberry Pi 5
+  - Lenovo ThinkPad X13s (experimental laptop target)
 
-ARM support will not be a single universal image. Raspberry Pi and ARM PC hardware may require distinct images and configuration.
+These ARM devices are roadmap targets, not validated or officially supported yet. Device-specific firmware, boot methods, drivers, and package availability must be tested. Raspberry Pi and ARM PC hardware may require distinct images and configuration.
 
 ## Planned system
 
