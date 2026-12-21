@@ -52,11 +52,11 @@ jobs:
             fi
             pacman -Sy --noconfirm
             while IFS= read -r package; do
-              [[ -z "$package" || "$package" == \\#* ]] && continue
-              pacman -Si "$package" >/dev/null || {
+              [[ -z "$package" ]] && continue
+              if ! pacman -Si "$package" >/dev/null; then
                 echo "Package not found in enabled Arch repositories: $package" >&2
                 exit 1
-              }
-            done < /workspace/iso/packages.x86_64
+              fi
+            done < <(awk 'NF && $1 !~ /^#/ { print $1 }' /workspace/iso/packages.x86_64)
             echo "All selected packages are available."
           '
