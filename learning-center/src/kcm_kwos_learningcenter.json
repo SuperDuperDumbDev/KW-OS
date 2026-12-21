@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Name": "KW OS Learning Center",
+        "Description": "Learn KW OS, keyboard shortcuts, and desktop modes",
+        "Icon": "help-contents",
+        "Version": "1.0",
+        "Category": "System",
+        "FormFactors": ["desktop", "tablet"],
+        "EnabledByDefault": true
+    },
+    "X-KDE-Keywords": "KW OS,help,guide,learn,shortcuts,keyboard,modes,gaming,Hyprland,KDE,Plasma",
+    "X-KDE-System-Settings-Parent-Category": "system-administration"
+}
