@@ -46,11 +46,11 @@ jobs:
           cp "$vars" /tmp/OVMF_VARS.fd
 
           qemu-system-x86_64 \
-            -machine q35,accel=tcg,usb=off \
+            -machine q35,accel=tcg \
             -m 4096 -smp 4 -cpu max \
             -drive if=pflash,format=raw,readonly=on,file="$code" \
             -drive if=pflash,format=raw,file=/tmp/OVMF_VARS.fd \
-            -device virtio-vga \
+            -vga none -device virtio-vga \
             -cdrom "$ISO_PATH" -boot order=d \
             -display vnc=127.0.0.1:1 \
             -monitor unix:/tmp/kwos-qemu-monitor.sock,server,nowait \
