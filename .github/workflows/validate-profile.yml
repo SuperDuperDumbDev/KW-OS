@@ -43,7 +43,7 @@ jobs:
           set -euo pipefail
           docker pull archlinux:latest
           docker run --rm -v "$GITHUB_WORKSPACE:/workspace:ro" archlinux:latest bash -euo pipefail -c '
-            pacman -Sy --noconfirm archlinux-keyring
+            
             if ! grep -qE "^[[:space:]]*\\[multilib\\]" /etc/pacman.conf; then
               sed -i "/^\\[multilib\\]/,/^Include/ s/^#//" /etc/pacman.conf
             fi
@@ -57,7 +57,7 @@ jobs:
                 echo "Package not found in enabled Arch repositories: $package" >&2
                 exit 1
               fi
-            done < <(awk 'NF && $1 !~ /^#/ { print $1 }' /workspace/iso/packages.x86_64)
+            done < <(grep -Ev '^[[:space:]]*(#|$)' /workspace/iso/packages.x86_64)
             pacman -S --noconfirm lua
             luac -p /workspace/iso/profile/airootfs/etc/skel/.config/hypr/hyprland.lua
             echo "All selected packages are available; Hyprland Lua syntax is valid."
