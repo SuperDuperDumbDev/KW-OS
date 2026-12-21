@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Check out KW OS
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Build ISO in an Arch Linux container
         shell: bash
