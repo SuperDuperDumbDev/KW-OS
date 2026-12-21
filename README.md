@@ -53,8 +53,9 @@ do not use this preview to modify important disks or assume Windows/another OS
 will be preserved.
 
 See [hardware requirements](docs/HARDWARE-REQUIREMENTS.md) for minimum and
-recommended PC specifications, and [installer requirements](docs/INSTALLER.md)
-for the welcome-screen, minimal-install, and dual-boot safety specification.
+recommended PC specifications, [installer requirements](docs/INSTALLER.md) for
+the welcome-screen and dual-boot safety specification, and [ISO size policy](docs/ISO-SIZE.md)
+for live-image package and firmware trade-offs.
 
 ## Motto
 
