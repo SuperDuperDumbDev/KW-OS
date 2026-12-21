@@ -19,6 +19,8 @@ fi
 
 rm -rf "$WORK_DIR" "$PROFILE_DIR"
 mkdir -p "$WORK_DIR" "$OUTPUT_DIR"
+# Remove stale images so a failed build cannot leave an old ISO looking current.
+rm -f "$OUTPUT_DIR"/*.iso "$OUTPUT_DIR"/SHA256SUMS
 cp -a "$PROFILE_SOURCE" "$PROFILE_DIR"
 
 # Give the official Archiso releng profile KW OS identity.
@@ -28,6 +30,10 @@ sed -i 's/^iso_application=.*/iso_application="KW OS Live Environment"/' "$PROFI
 
 # Add the KW OS package selection without discarding Archiso's required packages.
 cat "$ROOT_DIR/iso/packages.x86_64" >> "$PROFILE_DIR/packages.x86_64"
+# Merge package selections without duplicates while preserving upstream order.
+awk 'NF && !/^#/ && !seen[$0]++ { print }' "$PROFILE_DIR/packages.x86_64" > "$PROFILE_DIR/packages.x86_64.tmp"
+mv "$PROFILE_DIR/packages.x86_64.tmp" "$PROFILE_DIR/packages.x86_64"
+echo "Effective live-image package count: $(grep -cEv '^(#|$)' "$PROFILE_DIR/packages.x86_64")"
 
 # Apply the repository's live-root filesystem overlay.
 if [[ -d "$ROOT_DIR/iso/profile/airootfs" ]]; then
