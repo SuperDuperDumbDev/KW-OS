@@ -1,8 +1,9 @@
 # KW OS operating modes
 
-KW OS has three user-selectable operating modes. These are software profiles on
-one installed system, not three separate distributions or separate installations.
-The user can switch modes without reinstalling or losing files.
+KW OS has four user-selectable operating modes. These are software profiles and
+sessions on one installed system, not four separate distributions or separate
+installations. Switching modes must not remove applications or affect personal
+files.
 
 ## 1. Normal mode — everyday desktop
 
@@ -10,11 +11,9 @@ The user can switch modes without reinstalling or losing files.
 computing.
 
 - Starts the standard KDE Plasma desktop session.
-- Uses the normal desktop visual effects and balanced power behavior supported by
-  the device.
+- Uses balanced visual effects and power behavior supported by the device.
 - Keeps background services limited to useful system functions.
-- Gaming utilities and launchers remain optional; normal mode does not force a
-  gaming-first interface.
+- Gaming utilities and launchers remain optional.
 - This is the default mode after installation and at login.
 
 ## 2. Lite mode — low-resource desktop
@@ -26,7 +25,6 @@ desktop effects.
   profile.
 - Turns off or reduces animations, blur, transparency, and other nonessential
   visual effects.
-- Uses a simpler compositor/effects configuration where supported.
 - Avoids starting optional gaming launchers, overlays, and nonessential autostart
   applications.
 - Uses conservative background-service and power settings without disabling
@@ -35,8 +33,8 @@ desktop effects.
   inadequate RAM/graphics hardware.
 
 Lite mode must be reversible. It must not uninstall packages, change user data,
-or permanently alter the user's normal desktop settings. The implementation
-should save and restore the user's previous KDE settings cleanly.
+or permanently alter the user's normal desktop settings. Save and restore the
+user's previous KDE settings cleanly.
 
 ## 3. Gaming mode — Steam Big Picture
 
@@ -45,19 +43,33 @@ should save and restore the user's previous KDE settings cleanly.
 - Starts Steam directly in Big Picture mode, ideally through a Gamescope session
   when the GPU, driver, display server, and device support it.
 - Provides controller-friendly navigation and supports keyboard/mouse fallback.
-- Keeps the normal KDE Plasma desktop installed and available.
-- Offers an obvious **Return to KDE Desktop** action. Exiting Steam or selecting
-  that action returns to the normal Plasma session; it must not log the user out
-  unexpectedly or strand them at a blank screen.
-- Uses the correct GPU/Vulkan driver and 32-bit graphics libraries for Steam
-  compatibility. Optional overlays such as MangoHud and GameMode should be
-  opt-in, not forced on every game.
-- On unsupported hardware or if Gamescope fails, provide a safe fallback to
-  Steam Big Picture inside the normal Plasma session.
+- Keeps normal KDE Plasma installed and available.
+- Offers an obvious **Return to KDE Desktop** action.
+- Uses suitable GPU/Vulkan drivers and 32-bit graphics libraries for Steam.
+- If Gamescope fails, provide a safe fallback to Steam Big Picture inside Plasma.
 
-Gaming mode is a session choice, not a promise that every game, anti-cheat system,
-controller, or GPU is compatible. Proton is managed by Steam and should be
-downloaded/updated through the Steam client.
+Gaming mode does not guarantee every game, anti-cheat system, controller, or GPU
+will be compatible. Proton is managed by Steam.
+
+## 4. Hipster mode — Hyprland
+
+**Purpose:** a keyboard-driven, highly customizable Wayland desktop for users who
+want a modern tiling workflow and a distinct visual style.
+
+- Starts **Hyprland** as its own Wayland session.
+- Includes a practical companion setup: Waybar panel, Wofi app launcher,
+  Mako notifications, Hyprpaper wallpaper support, Foot terminal, and the
+  Hyprland XDG desktop portal.
+- Ships with a coherent KW OS configuration and restrained purple visual identity,
+  while allowing users to customize keybinds, layouts, animations, and themes.
+- Provides working network, audio, Bluetooth (when hardware is present), screen
+  sharing, polkit authentication, and file-picker integration.
+- Includes a clear way to log out of Hipster mode and select Normal KDE Plasma.
+- Does not replace or uninstall KDE Plasma; both sessions coexist.
+
+Hyprland is a separate desktop session, not a KDE theme. It requires compatible
+Wayland graphics drivers and may behave differently across GPUs. Provide a
+documented fallback to the Normal session if Hyprland cannot start.
 
 ## Mode selection and switching
 
@@ -65,29 +77,30 @@ The intended user experience:
 
 - A simple **Choose your mode** step during first-run setup, with Normal selected
   by default.
-- A mode switcher available from the desktop's application menu or a KW OS
-  settings panel.
-- A clear session choice at login: Normal (KDE Plasma), Lite (KDE Plasma), or
-  Gaming (Steam Big Picture).
-- Switching modes should not require a reboot where the session architecture
-  allows it. Switching between graphical sessions may require logging out and
-  starting the other session; explain this before switching.
-- Always provide a reliable route back to Normal KDE Plasma from Lite and Gaming.
+- A mode switcher available from the desktop's application menu or KW OS settings.
+- Login/session choices: Normal (KDE Plasma), Lite (KDE Plasma), Gaming (Steam Big
+  Picture), and Hipster (Hyprland).
+- Switching graphical sessions may require logging out and starting another
+  session; explain this before switching.
+- Always provide a reliable route back to Normal KDE Plasma.
 - Mode selection must never change partitions, remove applications, or delete
   user data.
 
 ## Implementation status
 
-These three modes are the approved product specification. They are **not yet
-implemented or validated** in the current preview ISO. The repository still needs:
+These four modes are the approved product specification. They are **not yet
+implemented or validated** as complete user-selectable modes in the current
+preview ISO. The repository still needs:
 
 - A reversible Lite profile for KDE settings and optional autostart behavior.
-- A proper Gaming session/launcher, Steam Big Picture startup, Gamescope
-  integration, and a tested return-to-Plasma path.
-- A small mode selector and login/session integration.
+- A Gaming session/launcher, Steam Big Picture startup, Gamescope integration,
+  and tested return-to-Plasma path.
+- A Hipster Hyprland session, packaged companion tools, KW OS configuration,
+  portal/polkit integration, and tested fallback to Plasma.
+- A mode selector and login/session integration.
 - Tests on real Intel, AMD, and NVIDIA hardware, plus laptop and handheld input.
-- Safe fallbacks when Gamescope, a Vulkan driver, Steam, or a controller is
+- Safe fallbacks when a selected session or required graphics component is
   unavailable.
 
-Do not advertise the three modes as available in a release until those pieces
-have been built and tested. Keep Normal mode as the reliable default.
+Do not advertise these modes as fully available until they have been built and
+tested. Keep Normal mode as the reliable default.
