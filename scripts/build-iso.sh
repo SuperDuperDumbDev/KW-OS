@@ -34,6 +34,13 @@ if [[ -d "$ROOT_DIR/iso/profile/airootfs" ]]; then
   cp -a "$ROOT_DIR/iso/profile/airootfs/." "$PROFILE_DIR/airootfs/"
 fi
 
+# Enable services in the image without relying on deprecated Archiso hooks.
+WANTS_DIR="$PROFILE_DIR/airootfs/etc/systemd/system/multi-user.target.wants"
+mkdir -p "$WANTS_DIR"
+ln -sfn ../kwos-live-setup.service "$WANTS_DIR/kwos-live-setup.service"
+ln -sfn /usr/lib/systemd/system/NetworkManager.service "$WANTS_DIR/NetworkManager.service"
+ln -sfn /usr/lib/systemd/system/sddm.service "$WANTS_DIR/sddm.service"
+
 echo "Starting KW OS x86_64 ISO build..."
 mkarchiso -v -w "$WORK_DIR" -o "$OUTPUT_DIR" "$PROFILE_DIR"
 
