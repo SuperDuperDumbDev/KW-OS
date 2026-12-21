@@ -59,6 +59,7 @@ hl.env("HYPRCURSOR_SIZE", "24")
 
 -- Start the panel, notifications, and authentication agent with the session.
 hl.on("hyprland.start", function()
+    hl.exec_cmd("bash /usr/local/bin/kwos-hyprpaper")
     hl.exec_cmd("waybar")
     hl.exec_cmd("mako")
     hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
