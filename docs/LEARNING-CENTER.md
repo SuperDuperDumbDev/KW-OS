@@ -97,9 +97,9 @@ The in-System-Settings module should provide:
 
 The guide and KDE Frameworks 6 QML KCM source are committed under
 `learning-center/`. The module now compiles successfully in GitHub Actions, and
-`learning-center/build.sh` can install its plugin and desktop metadata into an
-Archiso airootfs overlay. It is not yet integrated into the ISO build or tested
-inside a running System Settings session. The first version includes searchable
+`learning-center/build.sh` installs its plugin and desktop metadata into the
+Archiso airootfs overlay. The ISO build pipeline now calls this script; the next
+image build and live-session verification are pending. The first version includes searchable
 Hipster shortcuts, mode guidance, and a five-step quick-start tour. Tour
 completion is saved per user and can be replayed. More detailed topic-by-topic
 learning progress remains future work. Do not advertise the module as available
