@@ -86,6 +86,8 @@ The intended user experience:
 - Mode selection must never change partitions, remove applications, or delete
   user data.
 
+See [Hipster mode details](HIPSTER-MODE.md) for its starter applications, shortcuts, and hardware caveats.
+
 ## Implementation status
 
 These four modes are the approved product specification. They are **not yet
