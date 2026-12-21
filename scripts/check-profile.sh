@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+PACKAGES="$ROOT_DIR/iso/packages.x86_64"
+WALLPAPER="$ROOT_DIR/iso/profile/airootfs/usr/share/wallpapers/KW-OS/contents/images/1920x1080.svg"
+
+[[ -s "$PACKAGES" ]] || { echo "Missing x86_64 package list" >&2; exit 1; }
+[[ -s "$WALLPAPER" ]] || { echo "Missing default KW OS wallpaper" >&2; exit 1; }
+
+# Catch malformed package lists and accidental duplicate entries.
+awk '
+  /^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
+  !/^[a-zA-Z0-9@._+-]+$/ { print "Invalid package entry at line " NR ": " $0 > "/dev/stderr"; bad=1 }
+  seen[$0]++ { print "Duplicate package: " $0 > "/dev/stderr"; bad=1 }
+  END { if (bad) exit 1 }
+' "$PACKAGES"
+
+for package in plasma-desktop hyprland waybar wofi mako hyprpaper foot steam wine mesa vulkan-icd-loader; do
+  grep -Fxq "$package" "$PACKAGES" || {
+    echo "Required KW OS package missing: $package" >&2
+    exit 1
+  }
+done
+
+bash -n "$ROOT_DIR/scripts/build-iso.sh"
+
+python - "$WALLPAPER" <<'PY'
+import sys
+import xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+texts = [node.text or "" for node in root.iter() if node.tag.endswith("text")]
+combined = " ".join(texts)
+for required in ("KW OS", "POWER WITHOUT CLUTTER"):
+    if required not in combined:
+        raise SystemExit(f"Wallpaper is missing required text: {required}")
+if "Windows" in combined or "Microsoft" in combined:
+    raise SystemExit("Third-party platform branding found in KW OS wallpaper")
+print("Wallpaper SVG and KW OS branding: OK")
+PY
+
+echo "KW OS profile structure checks passed."
