@@ -9,7 +9,7 @@ on:
       - "scripts/build-iso.sh"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -67,3 +67,21 @@ jobs:
             out/SHA256SUMS
           if-no-files-found: error
           retention-days: 7
+
+      - name: Publish ISO to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          images=(out/*.iso)
+          if (( ${#images[@]} == 0 )); then
+            echo "No ISO available to publish." >&2
+            exit 1
+          fi
+          tag="kwos-preview-build-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" "${images[@]}" out/SHA256SUMS \
+            --title "KW OS x86_64 Preview Build ${GITHUB_RUN_NUMBER}" \
+            --notes "Automated KW OS x86_64 preview ISO. This is an early development build; hardware support and installation have not yet been fully validated. Verify the ISO with SHA256SUMS before use." \
+            --prerelease
