@@ -12,13 +12,12 @@ KW OS is a multi-architecture project with x86_64 as its primary platform and AA
 - AMD, Intel, and NVIDIA graphics support planned, subject to driver and hardware testing.
 
 ### AArch64 / ARM64 — secondary
-- Supported Raspberry Pi boards.
-- Compatible ARM laptops and desktop computers, including selected Snapdragon-based devices only where firmware, bootloader, graphics, Wi-Fi, and other drivers are available.
-- Separate ARM build profiles and package manifests.
-- Device-specific kernel, firmware, boot configuration, and image variants may be required.
-- KDE Plasma is the desktop goal, but the session and feature set depend on graphics-driver maturity on each device.
+Initial development targets:
+- Raspberry Pi 4 Model B — first ARM board target.
+- Raspberry Pi 5 — separate board target with independently validated boot and kernel configuration.
+- Lenovo ThinkPad X13s — experimental ARM laptop target; support depends on verified boot, graphics, Wi-Fi, audio, storage, and input drivers.
 
-ARM images must be built and tested per supported device family. A generic ARM64 image must not be advertised as compatible with every Raspberry Pi or ARM PC.
+These are roadmap targets, not validated or officially supported devices. Raspberry Pi boards and ARM PCs may require distinct images, firmware, device trees, kernels, and boot configuration.
 
 ## Shared product decisions
 - Desktop: KDE Plasma
