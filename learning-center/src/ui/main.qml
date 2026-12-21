@@ -3,11 +3,26 @@ import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCMUtils
+import Qt.labs.settings 1.1 as LabsSettings
 
 KCMUtils.ScrollViewKCM {
     id: root
 
     property string searchText: ""
+    property int tourStep: 0
+    property var tourSteps: [
+        { title: "Welcome to KW OS", body: "Normal mode uses KDE Plasma for everyday browsing, work, media, and files. The application launcher opens your installed apps; Dolphin manages your files." },
+        { title: "Choose your workspace", body: "Normal is the default. Gaming opens Steam Big Picture. Hipster is the optional Hyprland session, selected after logging out at the login screen. Lite is still being developed." },
+        { title: "Learn your keyboard", body: "In Hipster mode, Super is the main modifier. Super+Enter opens the terminal, Super+D opens the launcher, Super+E opens Dolphin, and Super+Q closes the active window. Search the full list below." },
+        { title: "Start gaming", body: "Launch KW OS Gaming Mode from the application launcher to open Steam Big Picture. Steam manages Proton downloads. Compatibility varies by game, anti-cheat, and hardware." },
+        { title: "Know your way back", body: "If Hyprland does not work as expected, log out and choose Plasma at the login screen. Your files and installed applications stay on the same system when switching desktop sessions." }
+    ]
+
+    LabsSettings.Settings {
+        id: learningPreferences
+        category: "KWOSLearningCenter"
+        property bool tourCompleted: false
+    }
     property var shortcuts: [
         { key: "Super + Enter", action: "Open Foot terminal", group: "Hipster · Apps" },
         { key: "Super + D", action: "Open Wofi app launcher", group: "Hipster · Apps" },
@@ -47,6 +62,67 @@ KCMUtils.ScrollViewKCM {
             text: "Some modes are still being developed. Availability is shown below so you know what works in this preview."
             visible: true
         }
+        Controls.Frame {
+            Layout.fillWidth: true
+            visible: !learningPreferences.tourCompleted
+            ColumnLayout {
+                anchors.fill: parent
+                Kirigami.Heading { level: 2; text: "Quick start tour" }
+                Controls.Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    text: "A short introduction to the KW OS desktop and its modes."
+                }
+                Controls.ProgressBar {
+                    Layout.fillWidth: true
+                    from: 0
+                    to: root.tourSteps.length
+                    value: root.tourStep + 1
+                }
+                Kirigami.Heading {
+                    level: 3
+                    text: root.tourSteps[root.tourStep].title
+                }
+                Controls.Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    text: root.tourSteps[root.tourStep].body
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Controls.Button {
+                        text: "Back"
+                        enabled: root.tourStep > 0
+                        onClicked: root.tourStep = Math.max(0, root.tourStep - 1)
+                    }
+                    Item { Layout.fillWidth: true }
+                    Controls.Button {
+                        text: "Skip"
+                        onClicked: learningPreferences.tourCompleted = true
+                    }
+                    Controls.Button {
+                        text: root.tourStep === root.tourSteps.length - 1 ? "Finish" : "Next"
+                        onClicked: {
+                            if (root.tourStep < root.tourSteps.length - 1) {
+                                root.tourStep += 1
+                            } else {
+                                learningPreferences.tourCompleted = true
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Controls.Button {
+            Layout.alignment: Qt.AlignRight
+            visible: learningPreferences.tourCompleted
+            text: "Replay quick start tour"
+            onClicked: {
+                root.tourStep = 0
+                learningPreferences.tourCompleted = false
+            }
+        }
+
 
         Kirigami.Heading { level: 2; text: "Your modes" }
         Repeater {
