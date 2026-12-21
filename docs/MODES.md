@@ -96,7 +96,9 @@ preview ISO. The repository still needs:
 - A Gaming session/launcher, Steam Big Picture startup, Gamescope integration,
   and tested return-to-Plasma path.
 - A Hipster Hyprland session, packaged companion tools, KW OS configuration,
-  portal/polkit integration, and tested fallback to Plasma.
+  portal/polkit integration, and tested fallback to Plasma. A starter Lua
+  configuration and Waybar/Wofi/Mako settings now ship in the live-image
+  skeleton; this is not yet a tested, complete session integration.
 - A mode selector and login/session integration.
 - Tests on real Intel, AMD, and NVIDIA hardware, plus laptop and handheld input.
 - Safe fallbacks when a selected session or required graphics component is
