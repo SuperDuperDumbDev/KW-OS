@@ -36,7 +36,7 @@ as a reference for older Hyprland releases.
 | Super + J | Toggle split |
 | Super + Arrow keys | Move focus |
 | Super + 1–0 | Switch workspace 1–10 |
-| Super + Shift + 1–5 | Move active window to workspace |
+| Super + Shift + 1–0 | Move active window to workspace |
 | Print | Capture screen to clipboard |
 | Super + Print | Select region and copy screenshot |
 
