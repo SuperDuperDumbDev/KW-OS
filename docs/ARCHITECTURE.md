@@ -27,7 +27,7 @@ These are roadmap targets, not validated or officially supported devices. Raspbe
 - Filesystem: Btrfs proposal, subject to device and installer support
 - Installer: Calamares planned; not production-ready
 
-## Architecture-specific engineering rules
+## Operating modes\n\nKW OS defines three software modes on one installation: Normal (default KDE Plasma desktop), Lite (a reversible low-resource KDE profile), and Gaming (Steam Big Picture, preferably in a Gamescope session, with an explicit return to Plasma). These modes are a product specification only; the selector, session integration, and validation are not implemented yet. See [MODE requirements](MODES.md).\n\n## Architecture-specific engineering rules
 - Keep x86_64 and AArch64 package lists separate.
 - Do not assume x86_64-only gaming software, drivers, or kernel modules exist on ARM.
 - Track firmware and boot requirements for each supported device.
