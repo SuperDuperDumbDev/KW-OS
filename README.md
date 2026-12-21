@@ -48,8 +48,9 @@ trimmed. The graphical installer and dual-boot support remain under development;
 do not use this preview to modify important disks or assume Windows/another OS
 will be preserved.
 
-See [the installer requirements](docs/INSTALLER.md) for the welcome-screen,
-minimal-install, and dual-boot safety specification.
+See [hardware requirements](docs/HARDWARE-REQUIREMENTS.md) for minimum and recommended
+PC specifications, and [the installer requirements](docs/INSTALLER.md) for the
+welcome-screen, minimal-install, and dual-boot safety specification.
 
 ## Motto
 
