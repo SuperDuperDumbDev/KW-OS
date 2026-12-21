@@ -75,6 +75,10 @@ and failure/recovery paths.
 - Keyboard navigation, readable contrast, and sensible scaling on laptop and
   handheld displays.
 
+## Live-image package policy
+
+The live session includes Mesa for basic graphics, but it does not bundle all vendor Vulkan drivers. Vulkan packages such as `vulkan-radeon`, `vulkan-intel`, and `vulkan-nouveau` are hardware-specific and should be selected for the installed system or an optional gaming profile. This keeps the bootable live environment smaller without claiming that every GPU is ready for gaming out of the box. The installed-system setup must detect the GPU and offer the appropriate supported driver choices before gaming features are enabled.
+
 ## Implementation gate: Calamares integration
 
 Calamares is the selected installer framework, but it is not yet part of the live image.
