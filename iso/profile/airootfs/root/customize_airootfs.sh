@@ -2,7 +2,9 @@
 set -Eeuo pipefail
 
 # This runs inside the image root during the Archiso build.
-useradd --create-home --groups wheel,audio,video,storage,optical --shell /bin/bash kwos
+if ! id kwos >/dev/null 2>&1; then
+  useradd --create-home --groups wheel,audio,video,storage,optical --shell /bin/bash kwos
+fi
 passwd --delete kwos
 
 install -d -m 0755 /etc/sudoers.d
