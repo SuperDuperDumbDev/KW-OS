@@ -95,6 +95,9 @@ The in-System-Settings module should provide:
 
 ## Implementation status
 
-This guide is committed documentation. The actual System Settings KCM, guided
-tour, search UI, and per-user progress tracking are not implemented yet. They
-must be built and tested before the feature is advertised as available.
+The guide and an initial KDE Frameworks 6 QML KCM source scaffold are committed
+under `learning-center/`. The KCM is not yet wired into the ISO build, compiled,
+or tested inside System Settings. The first version includes searchable Hipster
+shortcuts and mode guidance; a guided first-run tour and per-user progress
+tracking remain future work. Do not advertise the module as available until it
+is integrated into the image and verified in System Settings.
