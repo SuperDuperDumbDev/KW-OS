@@ -1,0 +1,24 @@
+# KW OS x86_64 additions to the official Archiso releng profile
+# Keep this list focused until the first cloud build is validated.
+plasma-desktop
+plasma-workspace
+sddm
+konsole
+dolphin
+ark
+kate
+networkmanager
+plasma-nm
+firefox
+mesa
+vulkan-radeon
+vulkan-intel
+vulkan-nouveau
+pipewire
+pipewire-alsa
+pipewire-pulse
+wireplumber
+xorg-xwayland
+git
+sudo
+btrfs-progs
