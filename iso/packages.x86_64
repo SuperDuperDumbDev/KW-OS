@@ -1,6 +1,7 @@
 # KW OS x86_64 live-image additions.
-# Include the core Windows-game compatibility tools in the live environment.
-# GPU-specific Vulkan drivers remain a hardware-selected installed-system choice.
+# Include Windows-game compatibility plus 64-bit and 32-bit graphics runtimes.
+# AMD and Intel Mesa Vulkan drivers are included; NVIDIA proprietary drivers
+# must match the installed kernel and are selected separately.
 plasma-desktop
 plasma-workspace
 sddm
@@ -9,6 +10,15 @@ dolphin
 networkmanager
 plasma-nm
 mesa
+libglvnd
+lib32-mesa
+vulkan-icd-loader
+lib32-vulkan-icd-loader
+vulkan-tools
+vulkan-radeon
+lib32-vulkan-radeon
+vulkan-intel
+lib32-vulkan-intel
 pipewire
 pipewire-alsa
 pipewire-pulse
