@@ -100,6 +100,7 @@ The guide and KDE Frameworks 6 QML KCM source are committed under
 `learning-center/build.sh` can install its plugin and desktop metadata into an
 Archiso airootfs overlay. It is not yet integrated into the ISO build or tested
 inside a running System Settings session. The first version includes searchable
-Hipster shortcuts and mode guidance; a guided first-run tour and per-user
-progress tracking remain future work. Do not advertise the module as available
+Hipster shortcuts, mode guidance, and a five-step quick-start tour. Tour
+completion is saved per user and can be replayed. More detailed topic-by-topic
+learning progress remains future work. Do not advertise the module as available
 until it is integrated into the image and verified in System Settings.
