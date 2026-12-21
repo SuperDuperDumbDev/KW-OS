@@ -57,7 +57,7 @@ jobs:
                 echo "Package not found in enabled Arch repositories: $package" >&2
                 exit 1
               fi
-            done < <(grep -Ev '^[[:space:]]*(#|$)' /workspace/iso/packages.x86_64)
+            done < <(grep -Ev "^[[:space:]]*(#|$)" /workspace/iso/packages.x86_64)
             pacman -S --noconfirm lua
             luac -p /workspace/iso/profile/airootfs/etc/skel/.config/hypr/hyprland.lua
             echo "All selected packages are available; Hyprland Lua syntax is valid."
