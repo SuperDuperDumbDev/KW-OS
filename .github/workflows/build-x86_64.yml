@@ -86,7 +86,10 @@ jobs:
             exit 1
           fi
           tag="kwos-preview-build-${GITHUB_RUN_NUMBER}"
+          # The source is downloaded as a tarball, so there is no .git directory.
+          # --repo tells gh exactly which repository to publish to.
           gh release create "$tag" "${images[@]}" out/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" \
             --title "KW OS x86_64 Preview Build ${GITHUB_RUN_NUMBER}" \
             --notes "Automated KW OS x86_64 preview ISO. This is an early development build; hardware support and installation have not yet been fully validated. Verify the ISO with SHA256SUMS before use." \
             --prerelease
