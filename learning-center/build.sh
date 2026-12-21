@@ -11,7 +11,7 @@ fi
 
 # Build-only dependencies stay in the cloud builder, not in the installed ISO.
 pacman -S --needed --noconfirm \
-  base-devel cmake extra-cmake-modules qt6-base qt6-declarative qt6-tools \
+  gcc make binutils pkgconf cmake extra-cmake-modules qt6-base qt6-declarative qt6-tools \
   kcmutils kirigami
 
 BUILD_DIR="$(mktemp -d)"
