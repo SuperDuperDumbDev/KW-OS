@@ -3,11 +3,13 @@ set -Eeuo pipefail
 
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 PACKAGES="$ROOT_DIR/iso/packages.x86_64"
+REMOVALS="$ROOT_DIR/iso/packages.remove"
 WALLPAPER="$ROOT_DIR/iso/profile/airootfs/usr/share/wallpapers/KW-OS/contents/images/1920x1080.svg"
 HYPRLAND_LUA="$ROOT_DIR/iso/profile/airootfs/etc/skel/.config/hypr/hyprland.lua"
 WALLPAPER_HELPER="$ROOT_DIR/iso/profile/airootfs/usr/local/bin/kwos-hyprpaper"
 
 [[ -s "$PACKAGES" ]] || { echo "Missing x86_64 package list" >&2; exit 1; }
+[[ -s "$REMOVALS" ]] || { echo "Missing Archiso package removal list" >&2; exit 1; }
 [[ -s "$WALLPAPER" ]] || { echo "Missing default KW OS wallpaper" >&2; exit 1; }
 [[ -s "$HYPRLAND_LUA" ]] || { echo "Missing modern Hyprland Lua configuration" >&2; exit 1; }
 [[ -s "$WALLPAPER_HELPER" ]] || { echo "Missing KW OS Hyprland wallpaper helper" >&2; exit 1; }
@@ -20,7 +22,7 @@ awk '
   END { if (bad) exit 1 }
 ' "$PACKAGES"
 
-for package in plasma-desktop hyprland waybar wofi mako hyprpaper foot librsvg steam wine mesa vulkan-icd-loader; do
+for package in plasma-desktop hyprland waybar wofi mako hyprpaper foot librsvg steam wine mesa vulkan-icd-loader linux-firmware-intel linux-firmware-amdgpu linux-firmware-nvidia; do
   grep -Fxq "$package" "$PACKAGES" || {
     echo "Required KW OS package missing: $package" >&2
     exit 1
