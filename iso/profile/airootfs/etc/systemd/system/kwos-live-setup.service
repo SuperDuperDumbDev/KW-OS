@@ -1,0 +1,12 @@
+[Unit]
+Description=KW OS live user initialization
+After=local-fs.target
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash /usr/local/bin/kwos-live-setup
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
