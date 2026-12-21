@@ -6,7 +6,7 @@ The x86_64 live image includes Steam and Wine:
 
 - **Steam** provides Valve's Steam Play interface.
 - **Proton** is managed and downloaded by the Steam client; it is not a separate system-wide Arch package that KW OS should bundle manually. Steam's Proton Experimental compatibility tool is enabled by default in the client.
-- **Wine** is included for Windows applications and non-Steam games. Wine Gecko and Wine Mono are optional compatibility components; to keep the live ISO smaller, they are fetched only when an application needs them.
+- **Wine** is included for Windows applications and non-Steam games. Wine Gecko and Wine Mono are optional compatibility components; to keep the live ISO smaller, they are not prebundled and can be installed when needed.
 
 Steam requires the Arch Linux `multilib` repository. The ISO build enables that repository in its isolated Archiso profile; it does not change the user's host system.
 
