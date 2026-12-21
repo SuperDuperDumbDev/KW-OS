@@ -38,7 +38,7 @@ with a controller-friendly gaming experience and a customizable Hyprland session
   profile), Gaming (Steam Big Picture), and Hipster (Hyprland). The preview live
   image now includes a Big Picture launcher and a starter Hyprland session; the
   unified selector and reversible Lite profile are still under development.
-  See [operating modes](docs/MODES.md) and the
+  See the [KW OS Learning Center guide](docs/LEARNING-CENTER.md), [operating modes](docs/MODES.md), and the
   [Hipster mode guide](docs/HIPSTER-MODE.md).
 - Curated rolling-release update model.
 - Calamares is the intended graphical installer; its branded UI, partition
