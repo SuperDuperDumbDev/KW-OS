@@ -1,6 +1,6 @@
 # KW OS x86_64 live-image additions.
-# Keep the default experience lean; optional apps and gaming tools belong
-# in post-install choices, not in the base image.
+# Keep optional gaming drivers and applications out of the live session.
+# Hardware-specific Vulkan packages belong in an installed-system profile.
 plasma-desktop
 plasma-workspace
 sddm
@@ -9,13 +9,8 @@ dolphin
 networkmanager
 plasma-nm
 mesa
-vulkan-radeon
-vulkan-intel
-vulkan-nouveau
 pipewire
 pipewire-alsa
 pipewire-pulse
 wireplumber
 xorg-xwayland
-sudo
-btrfs-progs
