@@ -7,12 +7,15 @@ REMOVALS="$ROOT_DIR/iso/packages.remove"
 WALLPAPER="$ROOT_DIR/iso/profile/airootfs/usr/share/wallpapers/KW-OS/contents/images/1920x1080.svg"
 HYPRLAND_LUA="$ROOT_DIR/iso/profile/airootfs/etc/skel/.config/hypr/hyprland.lua"
 WALLPAPER_HELPER="$ROOT_DIR/iso/profile/airootfs/usr/local/bin/kwos-hyprpaper"
+GAMING_LAUNCHER="$ROOT_DIR/iso/profile/airootfs/usr/share/applications/kwos-gaming-mode.desktop"
 
 [[ -s "$PACKAGES" ]] || { echo "Missing x86_64 package list" >&2; exit 1; }
 [[ -s "$REMOVALS" ]] || { echo "Missing Archiso package removal list" >&2; exit 1; }
 [[ -s "$WALLPAPER" ]] || { echo "Missing default KW OS wallpaper" >&2; exit 1; }
 [[ -s "$HYPRLAND_LUA" ]] || { echo "Missing modern Hyprland Lua configuration" >&2; exit 1; }
 [[ -s "$WALLPAPER_HELPER" ]] || { echo "Missing KW OS Hyprland wallpaper helper" >&2; exit 1; }
+[[ -s "$GAMING_LAUNCHER" ]] || { echo "Missing Steam Big Picture launcher" >&2; exit 1; }
+grep -Fxq "Exec=steam -bigpicture" "$GAMING_LAUNCHER"
 
 # Catch malformed package lists and accidental duplicate entries.
 awk '
