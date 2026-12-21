@@ -1,6 +1,6 @@
 # KW OS x86_64 live-image additions.
-# Keep optional gaming drivers and applications out of the live session.
-# Hardware-specific Vulkan packages belong in an installed-system profile.
+# Include the core Windows-game compatibility tools in the live environment.
+# GPU-specific Vulkan drivers remain a hardware-selected installed-system choice.
 plasma-desktop
 plasma-workspace
 sddm
@@ -14,3 +14,7 @@ pipewire-alsa
 pipewire-pulse
 wireplumber
 xorg-xwayland
+steam
+wine
+wine-gecko
+wine-mono
