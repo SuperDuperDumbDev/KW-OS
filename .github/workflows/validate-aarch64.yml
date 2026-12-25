@@ -53,7 +53,10 @@ jobs:
         run: |
           set -euo pipefail
           root="$RUNNER_TEMP/kwos-arm-root"
-          sudo cp /etc/resolv.conf "$root/etc/resolv.conf"
+          # The runner's stub resolver is not reachable from inside the chroot.
+          # Use public recursive resolvers for the isolated ARM root filesystem.
+          sudo rm -f "$root/etc/resolv.conf"
+          printf 'nameserver 1.1.1.1\\nnameserver 8.8.8.8\\n' | sudo tee "$root/etc/resolv.conf" >/dev/null
           sudo tee "$root/etc/pacman.conf" >/dev/null <<'PACMAN'
           [options]
           Architecture = aarch64
