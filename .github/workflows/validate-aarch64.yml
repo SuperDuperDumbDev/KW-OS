@@ -47,7 +47,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/kwos-source"
           curl --fail --location --retry 3 \
             -H "Accept: application/vnd.github+json" \
-            https://api.github.com/repos/SuperDuperDumbDev/KW-OS/tarball/main \
+            https://api.github.com/repos/SuperDuperDumbDev/KW-OS/tarball/${GITHUB_SHA} \
             | tar -xz --strip-components=1 -C "$RUNNER_TEMP/kwos-source"
           sudo cp "$RUNNER_TEMP/kwos-source/arm64/packages.aarch64" "$root/tmp/kwos-arm-packages"
           test -x "$root/usr/bin/pacman"
