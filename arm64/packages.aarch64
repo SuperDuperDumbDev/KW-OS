@@ -2,6 +2,7 @@
 # Target: modern ARMv8.2+ UEFI computers first; board-specific images are separate.
 # Steam/Proton and x86_64-only gaming packages are intentionally excluded.
 base
+archlinux-keyring
 arch-install-scripts
 btrfs-progs
 curl
@@ -11,6 +12,7 @@ foot
 hyprland
 hyprpaper
 kcmutils
+kirigami
 konsole
 librsvg
 linux
@@ -29,6 +31,8 @@ plasma-desktop
 plasma-nm
 plasma-workspace
 polkit-gnome
+qt6-base
+qt6-declarative
 qt6-wayland
 sddm
 sudo
