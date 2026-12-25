@@ -160,7 +160,14 @@ jobs:
           sudo chroot "$root" /bin/bash -euo pipefail <<'CHROOT'
           cd /build/KW-OS
           bash learning-center/build.sh /build/profile/airootfs
-          mkarchiso -v -w /build/work -o /build/out /build/profile
+          mkarchiso -v -w /build/work -o /build/out /build/profile 2>&1 | tee /build/mkarchiso.log
+          # mkarchiso can finish despite mkinitcpio hook errors; reject an
+          # incomplete live initramfs rather than uploading a misleading ISO.
+          if grep -E '==> ERROR:|errors were encountered during the build' /build/mkarchiso.log; then
+            echo "mkinitcpio reported errors; refusing to publish this ARM image."
+            exit 1
+          fi
+          test -s /build/profile/airootfs/boot/initramfs-linux.img
           test -n "$(find /build/out -maxdepth 1 -type f -name '*.iso' -print -quit)"
           sha256sum /build/out/*.iso > /build/out/SHA256SUMS
           ls -lh /build/out
