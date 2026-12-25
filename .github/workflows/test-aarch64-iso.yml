@@ -49,6 +49,8 @@ jobs:
             -device qemu-xhci,id=xhci \
             -drive if=none,id=usbboot,readonly=on,file="$ISO",format=raw \
             -device usb-storage,drive=usbboot,bootindex=1 \
+            -netdev user,id=net0 \
+            -device virtio-net-pci,netdev=net0 \
             -display vnc=127.0.0.1:1 \
             -monitor unix:/tmp/kwos-qemu-monitor,server,nowait \
             -serial file:/tmp/kwos-qemu-serial.log \
