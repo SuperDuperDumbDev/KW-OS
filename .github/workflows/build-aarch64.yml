@@ -87,20 +87,20 @@ jobs:
           pacman-key --lsign-key 9B2C213B21883BB65CE2FB900CF25682E6BA0751
           rm -f /tmp/drzee-public.key
           # Arch Linux ARM splits GCC runtime libraries into separate packages;
-          # Arch Linux Ports ships the upstream merged gcc-libs package.
-          # Remove only those conflicting split packages from this disposable
-          # bootstrap before migrating its userspace to Arch Linux Ports.
-          conflicts=(libasan libatomic libgcc libgfortran libgomp liblsan libobjc libstdc++ libtsan libubsan)
-          installed=()
-          for package in "${conflicts[@]}"; do
-            if pacman -Q "$package" >/dev/null 2>&1; then
-              installed+=("$package")
-            fi
-          done
-          if (( ${#installed[@]} > 0 )); then
-            pacman -Rdd --noconfirm "${installed[@]}"
-          fi
-          pacman -Syu --noconfirm
+          # Arch Linux Ports ships the upstream merged gcc-libs package. Allow
+          # only these known runtime-library paths to be replaced during migration.
+          pacman -Syu --noconfirm \
+            --overwrite '/usr/lib/libasan.so*' \
+            --overwrite '/usr/lib/libatomic.so*' \
+            --overwrite '/usr/lib/libgcc_s.so*' \
+            --overwrite '/usr/lib/libgcc_s_asneeded.so' \
+            --overwrite '/usr/lib/libgfortran.so*' \
+            --overwrite '/usr/lib/libgomp.so*' \
+            --overwrite '/usr/lib/liblsan.so*' \
+            --overwrite '/usr/lib/libobjc.so*' \
+            --overwrite '/usr/lib/libstdc++.so*' \
+            --overwrite '/usr/lib/libtsan.so*' \
+            --overwrite '/usr/lib/libubsan.so*'
           pacman -S --needed --noconfirm archiso
           test -x /usr/bin/mkarchiso
           test -d /usr/share/archiso/configs/releng
