@@ -6,14 +6,13 @@ on:
     paths:
       - ".github/workflows/validate-aarch64.yml"
       - "arm64/**"
-      - "docs/ARM64.md"
 
 permissions:
   contents: read
 
 concurrency:
   group: kwos-aarch64-validation
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   validate:
@@ -40,9 +39,6 @@ jobs:
           curl --fail --location --retry 3 \
             https://ca.us.mirror.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz \
             -o "$RUNNER_TEMP/ArchLinuxARM-aarch64-latest.tar.gz"
-          curl --fail --location --retry 3 \
-            https://ca.us.mirror.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz.sig \
-            -o "$RUNNER_TEMP/ArchLinuxARM-aarch64-latest.tar.gz.sig"
           curl --fail --location --retry 3 \
             https://ca.us.mirror.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz.md5 \
             -o "$RUNNER_TEMP/ArchLinuxARM-aarch64-latest.tar.gz.md5"
