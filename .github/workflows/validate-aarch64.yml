@@ -45,7 +45,7 @@ jobs:
             -C "$RUNNER_TEMP/kwos-arm-root"
           root="$RUNNER_TEMP/kwos-arm-root"
           test -x "$root/usr/bin/pacman"
-          find "$root/boot" -maxdepth 2 -type f -printf '%P\\n' | sort | tee "$RUNNER_TEMP/arm-boot-files.txt"
+          find "$root/boot" -maxdepth 2 -type f -printf '%P\n' | sort | tee "$RUNNER_TEMP/arm-boot-files.txt"
           grep -Eq '^Image(\\.gz)?$' "$RUNNER_TEMP/arm-boot-files.txt"
 
       - name: Validate Arch Linux Ports package availability
@@ -56,7 +56,7 @@ jobs:
           # The runner's stub resolver is not reachable from inside the chroot.
           # Use public recursive resolvers for the isolated ARM root filesystem.
           sudo rm -f "$root/etc/resolv.conf"
-          printf 'nameserver 1.1.1.1\\nnameserver 8.8.8.8\\n' | sudo tee "$root/etc/resolv.conf" >/dev/null
+          printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' | sudo tee "$root/etc/resolv.conf" >/dev/null
           sudo tee "$root/etc/pacman.conf" >/dev/null <<'PACMAN'
           [options]
           Architecture = aarch64
@@ -96,9 +96,9 @@ jobs:
           for package in base linux mkinitcpio-archiso plasma-desktop plasma-workspace sddm \
             networkmanager dolphin konsole mesa pipewire wireplumber hyprland waybar wofi; do
             if pacman -Si "$package" >/dev/null 2>&1; then
-              printf 'AVAILABLE %s\\n' "$package"
+              printf 'AVAILABLE %s\n' "$package"
             else
-              printf 'MISSING %s\\n' "$package"
+              printf 'MISSING %s\n' "$package"
             fi
           done
           CHROOT
