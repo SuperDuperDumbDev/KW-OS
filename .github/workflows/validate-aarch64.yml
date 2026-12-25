@@ -95,7 +95,7 @@ jobs:
           pacman -Sy --noconfirm
           for package in base linux mkinitcpio-archiso plasma-desktop plasma-workspace sddm \
             networkmanager dolphin konsole mesa pipewire wireplumber hyprland waybar wofi \
-            mkinitcpio-nfs-utils nbd pv syslinux; do
+            mkinitcpio-nfs-utils nbd pv; do
             if pacman -Si "$package" >/dev/null 2>&1; then
               printf 'AVAILABLE %s\n' "$package"
             else
