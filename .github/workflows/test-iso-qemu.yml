@@ -69,6 +69,7 @@ jobs:
             -no-reboot -no-shutdown \
             >/tmp/kwos-qemu.log 2>&1 &
           qemu_pid=$!
+          boot_started="$(date +%s)"
           cleanup() {
             kill "$qemu_pid" 2>/dev/null || true
             wait "$qemu_pid" 2>/dev/null || true
@@ -85,14 +86,15 @@ jobs:
               exit 1
             fi
 
-            if [[ -S /tmp/kwos-qemu-monitor.sock ]] && (( second % 20 == 0 )); then
+            if [[ -S /tmp/kwos-qemu-monitor.sock ]] && (( second % 5 == 0 )); then
               printf 'screendump /tmp/kwos-screen.ppm\n' | socat - UNIX-CONNECT:/tmp/kwos-qemu-monitor.sock >/dev/null 2>&1 || true
               if [[ -s /tmp/kwos-screen.ppm ]]; then
                 cp /tmp/kwos-screen.ppm "test-output/screen-$second.ppm"
                 tesseract /tmp/kwos-screen.ppm stdout 2>/dev/null | tee test-output/screen-$second.txt || true
                 if grep -Eqi 'KW OS|POWER WITHOUT CLUTTER|kwos' test-output/screen-$second.txt; then
                   booted=1
-                  echo "KW OS desktop branding detected in the QEMU screen."
+                  boot_elapsed="$(( $(date +%s) - boot_started ))"
+                  echo "KW OS reached its graphical desktop in approximately ${boot_elapsed}s under GitHub Actions QEMU (TCG; virtual hardware, not a physical-PC benchmark)." | tee test-output/boot-time.txt
                   break
                 fi
               fi
