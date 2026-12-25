@@ -22,8 +22,18 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 90
     steps:
-      - name: Check out KW OS
-        uses: actions/checkout@v4
+      # This repository uses Git's SHA-256 object format; use the source tarball
+      # rather than actions/checkout, which cannot initialize this repository.
+      - name: Download KW OS source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/source"
+          curl --fail --location --retry 3 \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/SuperDuperDumbDev/KW-OS/tarball/main" \
+            | tar -xz --strip-components=1 -C "$GITHUB_WORKSPACE/source"
+          cp -a "$GITHUB_WORKSPACE/source/." "$GITHUB_WORKSPACE/"
 
       - name: Install host extraction tools
         run: |
