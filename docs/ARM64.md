@@ -1,0 +1,41 @@
+# KW OS AArch64 / ARM64 edition
+
+## Scope
+
+The ARM edition is a separate build target. It does not replace the x86_64 desktop ISO.
+
+Initial hardware roadmap:
+- Generic AArch64 UEFI computers, with the Lenovo ThinkPad X13s as a device-specific validation target.
+- Raspberry Pi 4 Model B.
+- Raspberry Pi 5.
+
+These are targets, not claims of working hardware support. Raspberry Pi 4, Raspberry Pi 5, and generic UEFI laptops need different boot firmware, kernel/device-tree handling, and sometimes different kernels. They must not share one supposedly universal image.
+
+## Distribution base
+
+The ARM edition will use the Arch Linux ARM AArch64 userspace as its first bootstrap candidate. Arch Linux ARM is a community distribution and is not the same package infrastructure as the x86_64 Arch Linux repositories. Package availability and boot layout must be validated on a native ARM64 builder before producing a release.
+
+The upstream Archiso project added support for native AArch64 image creation, but explicitly does not support cross-architecture builds. The ARM build therefore runs on a native ARM64 GitHub Actions runner. The current upstream Archiso AArch64 profile targets UEFI boot and uses a kernel named `vmlinuz-*`; the Arch Linux ARM generic kernel instead provides EFI-stubbed `Image` / `Image.gz`. The build must resolve this mismatch deliberately rather than silently shipping an unbootable ISO.
+
+## Desktop and mode plan
+
+- KDE Plasma remains the default desktop.
+- Hyprland is the optional Hipster mode after package and device validation.
+- Lite mode should be the low-memory profile.
+- Gaming mode on ARM is a separate compatibility project. The x86_64 Steam/Proton/Wine stack is not copied onto ARM; Steam's x86_64 Linux client and game compatibility cannot be assumed to work natively on AArch64.
+- Vulkan/OpenGL support depends on the GPU and its kernel/userspace driver. Mesa packages alone do not guarantee acceleration on every ARM device.
+
+## Phone compatibility warning
+
+A generic AArch64 ISO is not a phone image. The Moto G Stylus 5G (2022) uses a device-specific Android boot chain, kernel, device tree, firmware, and partition layout. It cannot be expected to boot a generic UEFI ARM ISO. A Moto-specific port would require a verified device tree/kernel and an explicitly supported bootloader-unlock/install path; no phone partitions should be flashed during development.
+
+## Release gates
+
+An ARM preview must not be published as bootable until:
+1. Native ARM64 package resolution succeeds.
+2. The image contains a valid AArch64 kernel and initramfs in the paths expected by its bootloader.
+3. The generic UEFI image boots in AArch64 QEMU.
+4. Device-specific images have their own boot tests and documented firmware requirements.
+5. The live desktop, networking, graphics acceleration, suspend/resume, and input are checked on real target hardware.
+
+Until then, ARM CI output is development validation only, not a user-ready installer.
