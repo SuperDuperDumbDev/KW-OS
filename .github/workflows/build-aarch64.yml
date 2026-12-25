@@ -132,6 +132,10 @@ jobs:
           sudo cp arm64/packages.aarch64 "$profile/packages.aarch64"
           sudo cp arm64/pacman.conf "$profile/pacman.conf"
           sudo cp -a iso/profile/airootfs/. "$profile/airootfs/"
+          # Use only hooks supported by generic AArch64; MEMDISK and the
+          # microcode hook are x86-specific and do not belong in this initramfs.
+          sudo install -Dm644 arm64/archiso.conf \
+            "$profile/airootfs/etc/mkinitcpio.conf.d/archiso.conf"
           # Keep the UEFI menu branded consistently with the x86_64 edition.
           if [[ -f "$profile/efiboot/loader/loader.conf" ]]; then
             sudo sed -i -E 's/^timeout[[:space:]]+.*/timeout 5/; s/^default[[:space:]]+.*/default 01-archiso-linux.conf/' \
