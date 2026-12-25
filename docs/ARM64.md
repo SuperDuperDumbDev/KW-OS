@@ -13,9 +13,11 @@ These are targets, not claims of working hardware support. Raspberry Pi 4, Raspb
 
 ## Distribution base
 
-The ARM edition will use the Arch Linux ARM AArch64 userspace as its first bootstrap candidate. Arch Linux ARM is a community distribution and is not the same package infrastructure as the x86_64 Arch Linux repositories. Package availability and boot layout must be validated on a native ARM64 builder before producing a release.
+The intended ISO base is the community-maintained Arch Linux Ports AArch64 package repositories, built with native AArch64 Archiso. This is closer to the x86_64 Arch packaging model than using Arch Linux ARM as the image base, and current Archiso AArch64 work already uses this approach. It is still an unofficial community port: packages are not built, signed, or hosted by Arch Linux staff, and package freshness/support are not guaranteed.
 
-The upstream Archiso project added support for native AArch64 image creation, but explicitly does not support cross-architecture builds. The ARM build therefore runs on a native ARM64 GitHub Actions runner. The current upstream Archiso AArch64 profile targets UEFI boot and uses a kernel named `vmlinuz-*`; the Arch Linux ARM generic kernel instead provides EFI-stubbed `Image` / `Image.gz`. The build must resolve this mismatch deliberately rather than silently shipping an unbootable ISO.
+Arch Linux ARM remains useful as a separate bootstrap/reference source, but it is not the selected ISO base. Its generic kernel exposes EFI-stubbed `Image` / `Image.gz`, while Archiso expects its normal AArch64 kernel/profile layout; do not paper over that difference by renaming files.
+
+The upstream Archiso project supports native AArch64 image creation but not cross-architecture builds. The ARM image must therefore be built on a native ARM64 runner. The first generic image target is UEFI-capable hardware with mainline-kernel support, with the ThinkPad X13s as a real-device validation candidate. Raspberry Pi 5 needs its own `linux-rpi5` kernel/boot path. Raspberry Pi 4 needs a separate ARMv8-compatible package repository and device-specific boot path; do not use an ARMv8.2-only repository for its Cortex-A53 CPU.
 
 ## Desktop and mode plan
 
