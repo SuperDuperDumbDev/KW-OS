@@ -44,6 +44,12 @@ jobs:
           sudo bsdtar -xpf "$RUNNER_TEMP/ArchLinuxARM-aarch64-latest.tar.gz" \
             -C "$RUNNER_TEMP/kwos-arm-root"
           root="$RUNNER_TEMP/kwos-arm-root"
+          mkdir -p "$RUNNER_TEMP/kwos-source"
+          curl --fail --location --retry 3 \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/SuperDuperDumbDev/KW-OS/tarball/main \
+            | tar -xz --strip-components=1 -C "$RUNNER_TEMP/kwos-source"
+          sudo cp "$RUNNER_TEMP/kwos-source/arm64/packages.aarch64" "$root/tmp/kwos-arm-packages"
           test -x "$root/usr/bin/pacman"
           find "$root/boot" -maxdepth 2 -type f -printf '%P\n' | sort | tee "$RUNNER_TEMP/arm-boot-files.txt"
           grep -Eq '^Image(\\.gz)?$' "$RUNNER_TEMP/arm-boot-files.txt"
@@ -93,15 +99,17 @@ jobs:
           pacman-key --lsign-key 9B2C213B21883BB65CE2FB900CF25682E6BA0751
           rm -f /tmp/drzee-public.key
           pacman -Sy --noconfirm
-          for package in base linux mkinitcpio-archiso plasma-desktop plasma-workspace sddm \
-            networkmanager dolphin konsole mesa pipewire wireplumber hyprland waybar wofi \
-            mkinitcpio-nfs-utils nbd pv; do
+          missing=0
+          while IFS= read -r package; do
+            [[ -z "$package" || "$package" == \\#* ]] && continue
             if pacman -Si "$package" >/dev/null 2>&1; then
               printf 'AVAILABLE %s\n' "$package"
             else
               printf 'MISSING %s\n' "$package"
+              missing=1
             fi
-          done
+          done < /tmp/kwos-arm-packages
+          test "$missing" -eq 0
           CHROOT
           sudo chroot "$root" /bin/bash -c 'pacman -Si linux >/dev/null && pacman -Si plasma-desktop >/dev/null && pacman -Si sddm >/dev/null && pacman -Si mkinitcpio-archiso >/dev/null'
           sudo chroot "$root" /bin/bash -c 'pacman -Si linux' > "$RUNNER_TEMP/linux-package-info.txt"
