@@ -31,6 +31,21 @@ The upstream Archiso project supports native AArch64 image creation but not cros
 
 A generic AArch64 ISO is not a phone image. The Moto G Stylus 5G (2022) uses a device-specific Android boot chain, kernel, device tree, firmware, and partition layout. It cannot be expected to boot a generic UEFI ARM ISO. A Moto-specific port would require a verified device tree/kernel and an explicitly supported bootloader-unlock/install path; no phone partitions should be flashed during development.
 
+## Current build status
+
+As of 2026-12-25, the native GitHub ARM64 runner has passed the initial package-baseline audit. The Arch Linux Ports repositories resolved the required generic kernel, Archiso initramfs tooling, KDE Plasma, SDDM, NetworkManager, Mesa, PipeWire, and Hyprland packages. The reported generic kernel package is AArch64-native.
+
+The first KW OS AArch64 UEFI ISO build pipeline is now being exercised in GitHub Actions. A successful package audit is not an ISO boot test, and a generated ISO must still pass the QEMU and real-device gates below before it is advertised as bootable.
+
+The Arch Linux ARM bootstrap currently serves only as the native ARM build environment. The intended live image package base is Arch Linux Ports, with its community signing key explicitly trusted. This distinction must remain clear in build and release metadata.
+
+## Board-specific roadmap
+
+- Generic UEFI: first target, for modern ARMv8.2-A+ systems with suitable mainline kernel support.
+- ThinkPad X13s: candidate device-specific validation target; Snapdragon platform support and DTB/firmware still require hardware validation.
+- Raspberry Pi 5: separate image using the `linux-rpi5` package and its firmware/configuration path.
+- Raspberry Pi 4: separate ARMv8 image and repository/kernel path. The ARMv8.2+ package repository is not compatible with its Cortex-A53 CPU.
+
 ## Release gates
 
 An ARM preview must not be published as bootable until:
