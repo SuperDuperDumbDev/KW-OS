@@ -86,8 +86,14 @@ jobs:
           sudo chroot "$root" /bin/bash -euo pipefail -c '
             pacman-key --init
             pacman-key --populate archlinuxarm
+            curl --fail --location --retry 3 \
+              https://arch-linux-repo.drzee.net/arch/extra/os/aarch64/public.key \
+              -o /tmp/drzee-public.key
+            pacman-key --add /tmp/drzee-public.key
+            pacman-key --lsign-key 9B2C213B21883BB65CE2FB900CF25682E6BA0751
+            rm -f /tmp/drzee-public.key
             pacman -Sy --noconfirm
-            for package in base linux-aarch64 plasma-desktop plasma-workspace sddm \
+            for package in base linux mkinitcpio-archiso plasma-desktop plasma-workspace sddm \
               networkmanager dolphin konsole mesa pipewire wireplumber hyprland waybar wofi; do
               if pacman -Si "$package" >/dev/null 2>&1; then
                 printf "AVAILABLE %s\n" "$package"
@@ -96,7 +102,36 @@ jobs:
               fi
             done
           ' | tee "$RUNNER_TEMP/arm-package-audit.txt"
-          grep -q '^AVAILABLE linux-aarch64$' "$RUNNER_TEMP/arm-package-audit.txt"
+          grep -q '^AVAILABLE linux
+          grep -q '^AVAILABLE plasma-desktop$' "$RUNNER_TEMP/arm-package-audit.txt"
+          grep -q '^AVAILABLE sddm$' "$RUNNER_TEMP/arm-package-audit.txt"
+
+      - name: Upload ARM baseline audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kw-os-aarch64-baseline-audit
+          path: |
+            ${{ runner.temp }}/arm-boot-files.txt
+            ${{ runner.temp }}/arm-package-audit.txt
+          if-no-files-found: warn
+          retention-days: 7
+ "$RUNNER_TEMP/arm-package-audit.txt"
+          grep -q '^AVAILABLE mkinitcpio-archiso
+          grep -q '^AVAILABLE plasma-desktop$' "$RUNNER_TEMP/arm-package-audit.txt"
+          grep -q '^AVAILABLE sddm$' "$RUNNER_TEMP/arm-package-audit.txt"
+
+      - name: Upload ARM baseline audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kw-os-aarch64-baseline-audit
+          path: |
+            ${{ runner.temp }}/arm-boot-files.txt
+            ${{ runner.temp }}/arm-package-audit.txt
+          if-no-files-found: warn
+          retention-days: 7
+ "$RUNNER_TEMP/arm-package-audit.txt"
           grep -q '^AVAILABLE plasma-desktop$' "$RUNNER_TEMP/arm-package-audit.txt"
           grep -q '^AVAILABLE sddm$' "$RUNNER_TEMP/arm-package-audit.txt"
 
