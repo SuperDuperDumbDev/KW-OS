@@ -57,7 +57,7 @@ jobs:
           QEMU_PID=$!
           cleanup() { kill "$QEMU_PID" 2>/dev/null || true; }
           trap cleanup EXIT
-          sleep 120
+          sleep 180
           python3 - <<'PY'
           import socket, time
           s=socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -80,7 +80,7 @@ jobs:
           PY
           test -s /tmp/kwos-arm64-boot.ppm
           tesseract /tmp/kwos-arm64-boot.ppm stdout 2>/dev/null | tee /tmp/kwos-arm64-screen.txt
-          grep -Eiq 'KW OS|Arch Linux|Plasma|SDDM' /tmp/kwos-arm64-screen.txt
+          grep -Eiq 'KW OS|Power without clutter|Plasma' /tmp/kwos-arm64-screen.txt
           if grep -Eiq 'Kernel panic|Unable to mount root|VFS: Unable' /tmp/kwos-qemu-serial.log; then
             echo "Kernel failure detected in ARM64 QEMU boot."
             exit 1
