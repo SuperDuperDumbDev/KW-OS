@@ -132,6 +132,15 @@ jobs:
           sudo cp arm64/packages.aarch64 "$profile/packages.aarch64"
           sudo cp arm64/pacman.conf "$profile/pacman.conf"
           sudo cp -a iso/profile/airootfs/. "$profile/airootfs/"
+          # Keep the UEFI menu branded consistently with the x86_64 edition.
+          if [[ -f "$profile/efiboot/loader/loader.conf" ]]; then
+            sudo sed -i -E 's/^timeout[[:space:]]+.*/timeout 5/; s/^default[[:space:]]+.*/default 01-archiso-linux.conf/' \
+              "$profile/efiboot/loader/loader.conf"
+          fi
+          if [[ -f "$profile/efiboot/loader/entries/01-archiso-linux.conf" ]]; then
+            sudo sed -i -E 's/^title[[:space:]]+.*/title    KW OS ARM64 Live (UEFI)/' \
+              "$profile/efiboot/loader/entries/01-archiso-linux.conf"
+          fi
           # The x86_64 Steam launcher must not appear in an ARM image.
           sudo rm -f "$profile/airootfs/usr/share/applications/kwos-gaming-mode.desktop"
           sudo mkdir -p "$profile/airootfs/etc/systemd/system/multi-user.target.wants"
