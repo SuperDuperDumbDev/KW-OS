@@ -102,6 +102,21 @@ jobs:
             --overwrite '/usr/lib/libtsan.so*' \
             --overwrite '/usr/lib/libubsan.so*'
           pacman -S --needed --noconfirm archiso
+          # Drop the obsolete ALARM split-package database records without
+          # deleting shared libraries now supplied by Arch Ports gcc-libs.
+          conflicts=(libasan libatomic libgcc libgfortran libgomp liblsan libobjc libstdc++ libtsan libubsan)
+          installed=()
+          for package in "${conflicts[@]}"; do
+            if pacman -Q "$package" >/dev/null 2>&1; then
+              installed+=("$package")
+            fi
+          done
+          if (( ${#installed[@]} > 0 )); then
+            pacman -Rdd --dbonly --noconfirm "${installed[@]}"
+          fi
+          rm -f /usr/share/info/libgomp.info.gz
+          rm -f /usr/share/locale/de/LC_MESSAGES/libstdc++.mo
+          rm -f /usr/share/locale/fr/LC_MESSAGES/libstdc++.mo
           test -x /usr/bin/mkarchiso
           test -d /usr/share/archiso/configs/releng
           CHROOT
