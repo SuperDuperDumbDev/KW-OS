@@ -55,6 +55,24 @@ jobs:
           set -euo pipefail
           root="$RUNNER_TEMP/kwos-arm-root"
           sudo cp /etc/resolv.conf "$root/etc/resolv.conf"
+          # Switch the bootstrap's legacy Arch Linux ARM mirrors to the community
+          # Arch Linux Ports repositories. Keep signature verification enabled.
+          sudo tee "$root/etc/pacman.conf" >/dev/null <<'PACMAN'
+          [options]
+          Architecture = aarch64
+          SigLevel = Required DatabaseOptional
+          LocalFileSigLevel = Optional
+          ParallelDownloads = 5
+
+          [core]
+          Server = https://arch-linux-repo.drzee.net/arch/core/os/aarch64
+
+          [extra]
+          Server = https://arch-linux-repo.drzee.net/arch/extra/os/aarch64
+
+          [forge]
+          Server = https://arch-linux-repo.drzee.net/arch/forge/os/aarch64
+          PACMAN
           sudo mount --bind /dev "$root/dev"
           sudo mount --bind /dev/pts "$root/dev/pts"
           sudo mount -t proc proc "$root/proc"
