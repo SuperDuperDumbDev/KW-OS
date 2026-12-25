@@ -35,9 +35,18 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libarchive-tools zstd
           mkdir -p "$RUNNER_TEMP/kwos-arm-root"
+          # The legacy os.archlinuxarm.org host currently presents a mismatched TLS certificate.
+          # Use an official HTTPS mirror and keep certificate verification enabled.
           curl --fail --location --retry 3 \
-            https://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz \
+            https://ca.us.mirror.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz \
             -o "$RUNNER_TEMP/ArchLinuxARM-aarch64-latest.tar.gz"
+          curl --fail --location --retry 3 \
+            https://ca.us.mirror.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz.sig \
+            -o "$RUNNER_TEMP/ArchLinuxARM-aarch64-latest.tar.gz.sig"
+          curl --fail --location --retry 3 \
+            https://ca.us.mirror.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz.md5 \
+            -o "$RUNNER_TEMP/ArchLinuxARM-aarch64-latest.tar.gz.md5"
+          (cd "$RUNNER_TEMP" && md5sum --check ArchLinuxARM-aarch64-latest.tar.gz.md5)
           sudo bsdtar -xpf "$RUNNER_TEMP/ArchLinuxARM-aarch64-latest.tar.gz" \
             -C "$RUNNER_TEMP/kwos-arm-root"
           test -x "$RUNNER_TEMP/kwos-arm-root/usr/bin/pacman"
