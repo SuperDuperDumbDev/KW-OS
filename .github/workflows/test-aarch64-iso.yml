@@ -31,7 +31,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends qemu-system-arm qemu-efi-aarch64 tesseract-ocr
           command -v qemu-system-aarch64
-          find /usr/share -type f \( -iname '*AAVMF*CODE*.fd' -o -iname '*QEMU_EFI*.fd' \) -print
+          test -s /usr/share/AAVMF/AAVMF_CODE.fd
+          test -s /usr/share/AAVMF/AAVMF_VARS.fd
           test -n "$(find iso -maxdepth 1 -type f -name '*.iso' -print -quit)"
 
       - name: Boot the ISO with ARM UEFI
@@ -39,11 +40,12 @@ jobs:
         run: |
           set -euo pipefail
           ISO="$(find iso -maxdepth 1 -type f -name '*.iso' -print -quit)"
-          UEFI="$(find /usr/share -type f \( -iname '*AAVMF*CODE*.fd' -o -iname '*QEMU_EFI*.fd' \) | head -n1)"
-          test -n "$UEFI"
+          cp /usr/share/AAVMF/AAVMF_VARS.fd /tmp/kwos-arm64-vars.fd
           qemu-system-aarch64 \
-            -machine virt -cpu max -m 4096 -smp 4 \
-            -bios "$UEFI" \
+            -machine virt,gic-version=3 -cpu max -m 4096 -smp 4 \
+            -drive if=pflash,format=raw,unit=0,file=/usr/share/AAVMF/AAVMF_CODE.fd,readonly=on \
+            -drive if=pflash,format=raw,unit=1,file=/tmp/kwos-arm64-vars.fd \
+            -device virtio-gpu-pci \
             -drive if=none,id=cdrom,media=cdrom,readonly=on,file="$ISO",format=raw \
             -device virtio-scsi-pci,id=scsi0 \
             -device scsi-cd,drive=cdrom,bus=scsi0.0 \
