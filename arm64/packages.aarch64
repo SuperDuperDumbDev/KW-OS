@@ -24,7 +24,6 @@ mako
 mkinitcpio
 mkinitcpio-archiso
 networkmanager
-syslinux
 pv
 nbd
 mkinitcpio-nfs-utils
