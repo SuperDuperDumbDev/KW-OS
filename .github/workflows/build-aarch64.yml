@@ -56,7 +56,7 @@ jobs:
           (cd "$RUNNER_TEMP" && md5sum --check ArchLinuxARM-aarch64-latest.tar.gz.md5)
           sudo bsdtar -xpf "$RUNNER_TEMP/ArchLinuxARM-aarch64-latest.tar.gz" -C "$root"
           sudo rm -f "$root/etc/resolv.conf"
-          printf 'nameserver 1.1.1.1\\nnameserver 8.8.8.8\\n' | sudo tee "$root/etc/resolv.conf" >/dev/null
+          printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' | sudo tee "$root/etc/resolv.conf" >/dev/null
           sudo cp arm64/pacman.conf "$root/etc/pacman.conf"
           sudo mkdir -p "$root/build/KW-OS"
           sudo cp -a "$GITHUB_WORKSPACE/." "$root/build/KW-OS/"
