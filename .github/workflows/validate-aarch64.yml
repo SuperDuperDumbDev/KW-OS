@@ -1,0 +1,89 @@
+name: Validate KW OS AArch64 build environment
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/validate-aarch64.yml"
+      - "arm64/**"
+      - "docs/ARM64.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kwos-aarch64-validation
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Check native ARM64 package and kernel baseline
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - name: Confirm native ARM64 runner
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          lscpu
+          df -h .
+
+      - name: Download and inspect the Arch Linux ARM bootstrap
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libarchive-tools zstd
+          mkdir -p "$RUNNER_TEMP/kwos-arm-root"
+          curl --fail --location --retry 3 \
+            https://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz \
+            -o "$RUNNER_TEMP/ArchLinuxARM-aarch64-latest.tar.gz"
+          sudo bsdtar -xpf "$RUNNER_TEMP/ArchLinuxARM-aarch64-latest.tar.gz" \
+            -C "$RUNNER_TEMP/kwos-arm-root"
+          test -x "$RUNNER_TEMP/kwos-arm-root/usr/bin/pacman"
+          find "$RUNNER_TEMP/kwos-arm-root/boot" -maxdepth 2 -type f -printf '%P\n' | sort | tee "$RUNNER_TEMP/arm-boot-files.txt"
+          grep -Eq '^Image(\.gz)?$' "$RUNNER_TEMP/arm-boot-files.txt"
+
+      - name: Validate ARM package availability and archiso source compatibility
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/kwos-arm-root"
+          sudo cp /etc/resolv.conf "$root/etc/resolv.conf"
+          sudo mount --bind /dev "$root/dev"
+          sudo mount --bind /dev/pts "$root/dev/pts"
+          sudo mount -t proc proc "$root/proc"
+          sudo mount -t sysfs sysfs "$root/sys"
+          cleanup() {
+            sudo umount -R "$root/dev" 2>/dev/null || true
+            sudo umount "$root/proc" 2>/dev/null || true
+            sudo umount "$root/sys" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          sudo chroot "$root" /bin/bash -euo pipefail -c '
+            pacman-key --init
+            pacman-key --populate archlinuxarm
+            pacman -Sy --noconfirm
+            for package in base linux-aarch64 plasma-desktop plasma-workspace sddm \
+              networkmanager dolphin konsole mesa pipewire wireplumber hyprland waybar wofi; do
+              if pacman -Si "$package" >/dev/null 2>&1; then
+                printf "AVAILABLE %s\n" "$package"
+              else
+                printf "MISSING %s\n" "$package"
+              fi
+            done
+          ' | tee "$RUNNER_TEMP/arm-package-audit.txt"
+          grep -q '^AVAILABLE linux-aarch64$' "$RUNNER_TEMP/arm-package-audit.txt"
+          grep -q '^AVAILABLE plasma-desktop$' "$RUNNER_TEMP/arm-package-audit.txt"
+          grep -q '^AVAILABLE sddm$' "$RUNNER_TEMP/arm-package-audit.txt"
+
+      - name: Upload ARM baseline audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kw-os-aarch64-baseline-audit
+          path: |
+            ${{ runner.temp }}/arm-boot-files.txt
+            ${{ runner.temp }}/arm-package-audit.txt
+          if-no-files-found: warn
+          retention-days: 7
