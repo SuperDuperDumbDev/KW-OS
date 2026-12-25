@@ -26,6 +26,7 @@ The upstream Archiso project supports native AArch64 image creation but not cros
 - Lite mode should be the low-memory profile.
 - Gaming mode on ARM is a separate compatibility project. The x86_64 Steam/Proton/Wine stack is not copied onto ARM; Steam's x86_64 Linux client and game compatibility cannot be assumed to work natively on AArch64.
 - Vulkan/OpenGL support depends on the GPU and its kernel/userspace driver. Mesa packages alone do not guarantee acceleration on every ARM device.
+- Current ARM image scope is the Plasma desktop plus the Hyprland session packages. The low-memory Lite tuning/profile and a user-facing mode selector still need implementation and testing; the x86 Steam/Proton Gaming Mode is intentionally not shipped on ARM.
 
 ## Phone compatibility warning
 
