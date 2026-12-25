@@ -72,7 +72,7 @@ jobs:
               s.recv(4096)
           except OSError:
               pass
-          s.sendall(b"screendump /tmp/kwos-arm64-boot.ppm\\n")
+          s.sendall(b"screendump /tmp/kwos-arm64-boot.ppm\n")
           time.sleep(2)
           s.close()
           PY
