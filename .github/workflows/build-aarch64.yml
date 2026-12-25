@@ -1,0 +1,138 @@
+name: Build KW OS ARM64 ISO
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-aarch64.yml"
+      - "arm64/**"
+      - "iso/profile/airootfs/**"
+      - "learning-center/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kwos-aarch64-iso
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build native AArch64 UEFI ISO
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    steps:
+      - name: Check out KW OS
+        uses: actions/checkout@v4
+
+      - name: Install host extraction tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libarchive-tools zstd curl
+
+      - name: Download ARM bootstrap and prepare root filesystem
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/kwos-arm-root"
+          mkdir -p "$root"
+          curl --fail --location --retry 3 \
+            https://ca.us.mirror.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz \
+            -o "$RUNNER_TEMP/ArchLinuxARM-aarch64-latest.tar.gz"
+          curl --fail --location --retry 3 \
+            https://ca.us.mirror.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz.md5 \
+            -o "$RUNNER_TEMP/ArchLinuxARM-aarch64-latest.tar.gz.md5"
+          (cd "$RUNNER_TEMP" && md5sum --check ArchLinuxARM-aarch64-latest.tar.gz.md5)
+          sudo bsdtar -xpf "$RUNNER_TEMP/ArchLinuxARM-aarch64-latest.tar.gz" -C "$root"
+          sudo rm -f "$root/etc/resolv.conf"
+          printf 'nameserver 1.1.1.1\\nnameserver 8.8.8.8\\n' | sudo tee "$root/etc/resolv.conf" >/dev/null
+          sudo cp arm64/pacman.conf "$root/etc/pacman.conf"
+          sudo mkdir -p "$root/build/KW-OS"
+          sudo cp -a "$GITHUB_WORKSPACE/." "$root/build/KW-OS/"
+          sudo mkdir -p "$root/build/out" "$root/build/work"
+
+      - name: Install Arch Linux Ports build dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/kwos-arm-root"
+          sudo mount --bind /dev "$root/dev"
+          sudo mount --bind /dev/pts "$root/dev/pts"
+          sudo mount -t proc proc "$root/proc"
+          sudo mount -t sysfs sysfs "$root/sys"
+          cleanup() {
+            sudo umount -R "$root/dev" 2>/dev/null || true
+            sudo umount "$root/proc" 2>/dev/null || true
+            sudo umount "$root/sys" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          sudo chroot "$root" /bin/bash -euo pipefail <<'CHROOT'
+          pacman-key --init
+          pacman-key --populate archlinuxarm
+          curl --fail --location --retry 3 \
+            https://arch-linux-repo.drzee.net/arch/extra/os/aarch64/public.key \
+            -o /tmp/drzee-public.key
+          pacman-key --add /tmp/drzee-public.key
+          pacman-key --lsign-key 9B2C213B21883BB65CE2FB900CF25682E6BA0751
+          rm -f /tmp/drzee-public.key
+          pacman -Syu --noconfirm
+          pacman -S --needed --noconfirm archiso
+          test -x /usr/bin/mkarchiso
+          test -d /usr/share/archiso/configs/releng
+          CHROOT
+
+      - name: Assemble KW OS ARM64 profile
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/kwos-arm-root"
+          profile="$root/build/profile"
+          sudo cp -a "$root/usr/share/archiso/configs/releng" "$profile"
+          sudo cp arm64/profiledef.sh "$profile/profiledef.sh"
+          sudo cp arm64/packages.aarch64 "$profile/packages.aarch64"
+          sudo cp arm64/pacman.conf "$profile/pacman.conf"
+          sudo cp -a iso/profile/airootfs/. "$profile/airootfs/"
+          # The x86_64 Steam launcher must not appear in an ARM image.
+          sudo rm -f "$profile/airootfs/usr/share/applications/kwos-gaming-mode.desktop"
+          sudo mkdir -p "$profile/airootfs/etc/systemd/system/multi-user.target.wants"
+          sudo ln -sfn /usr/lib/systemd/system/NetworkManager.service \
+            "$profile/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service"
+          sudo ln -sfn /usr/lib/systemd/system/sddm.service \
+            "$profile/airootfs/etc/systemd/system/multi-user.target.wants/sddm.service"
+          sudo ln -sfn /etc/systemd/system/kwos-live-setup.service \
+            "$profile/airootfs/etc/systemd/system/multi-user.target.wants/kwos-live-setup.service"
+
+      - name: Compile KW OS Learning Center and build ISO
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/kwos-arm-root"
+          sudo mount --bind /dev "$root/dev"
+          sudo mount --bind /dev/pts "$root/dev/pts"
+          sudo mount -t proc proc "$root/proc"
+          sudo mount -t sysfs sysfs "$root/sys"
+          cleanup() {
+            sudo umount -R "$root/dev" 2>/dev/null || true
+            sudo umount "$root/proc" 2>/dev/null || true
+            sudo umount "$root/sys" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          sudo chroot "$root" /bin/bash -euo pipefail <<'CHROOT'
+          cd /build/KW-OS
+          bash learning-center/build.sh /build/profile/airootfs
+          mkarchiso -v -w /build/work -o /build/out /build/profile
+          test -n "$(find /build/out -maxdepth 1 -type f -name '*.iso' -print -quit)"
+          sha256sum /build/out/*.iso > /build/out/SHA256SUMS
+          ls -lh /build/out
+          CHROOT
+
+      - name: Upload KW OS ARM64 ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: kw-os-arm64-uefi-iso
+          path: |
+            ${{ runner.temp }}/kwos-arm-root/build/out/*.iso
+            ${{ runner.temp }}/kwos-arm-root/build/out/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
