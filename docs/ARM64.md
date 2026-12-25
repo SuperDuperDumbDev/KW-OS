@@ -33,9 +33,11 @@ A generic AArch64 ISO is not a phone image. The Moto G Stylus 5G (2022) uses a d
 
 ## Current build status
 
-As of 2026-12-25, the native GitHub ARM64 runner has passed the initial package-baseline audit. The Arch Linux Ports repositories resolved the required generic kernel, Archiso initramfs tooling, KDE Plasma, SDDM, NetworkManager, Mesa, PipeWire, and Hyprland packages. The reported generic kernel package is AArch64-native.
+As of 2026-12-25, the native GitHub ARM64 runner has passed the package-baseline audit for the complete live-image manifest and the Learning Center's temporary build dependencies. The Arch Linux Ports repositories resolved the generic kernel, Archiso initramfs utilities, KDE Plasma, SDDM, NetworkManager, Mesa, PipeWire, Hyprland, and the KCM build toolchain. The reported generic kernel package is AArch64-native.
 
-The first KW OS AArch64 UEFI ISO build pipeline is now being exercised in GitHub Actions. A successful package audit is not an ISO boot test, and a generated ISO must still pass the QEMU and real-device gates below before it is advertised as bootable.
+The first 1.7 GiB KW OS AArch64 UEFI ISO has been produced and uploaded as a GitHub Actions artifact. Its first build exposed missing x86-only MEMDISK and network-boot initramfs utilities; the ARM profile now removes MEMDISK/microcode hooks and includes the required NBD/NFS/PXE tools. The current pipeline also rejects mkinitcpio errors instead of accepting a partial image.
+
+A separate QEMU UEFI boot workflow is configured to test the branded desktop from the uploaded ISO. A successful package audit or ISO upload is not by itself a boot test; do not advertise the image as bootable until that QEMU run and real-device gates below pass.
 
 The Arch Linux ARM bootstrap currently serves only as the native ARM build environment. The intended live image package base is Arch Linux Ports, with its community signing key explicitly trusted. This distinction must remain clear in build and release metadata.
 
