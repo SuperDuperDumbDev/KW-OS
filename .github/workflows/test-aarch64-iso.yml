@@ -46,9 +46,9 @@ jobs:
             -drive if=pflash,format=raw,unit=0,file=/usr/share/AAVMF/AAVMF_CODE.fd,readonly=on \
             -drive if=pflash,format=raw,unit=1,file=/tmp/kwos-arm64-vars.fd \
             -device virtio-gpu-pci \
-            -drive if=none,id=cdrom,media=cdrom,readonly=on,file="$ISO",format=raw \
-            -device virtio-scsi-pci,id=scsi0 \
-            -device scsi-cd,drive=cdrom,bus=scsi0.0 \
+            -device qemu-xhci,id=xhci \
+            -drive if=none,id=usbboot,readonly=on,file="$ISO",format=raw \
+            -device usb-storage,drive=usbboot,bootindex=1 \
             -display vnc=127.0.0.1:1 \
             -monitor unix:/tmp/kwos-qemu-monitor,server,nowait \
             -serial file:/tmp/kwos-qemu-serial.log \
