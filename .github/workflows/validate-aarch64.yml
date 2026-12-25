@@ -109,6 +109,15 @@ jobs:
               missing=1
             fi
           done < /tmp/kwos-arm-packages
+          # Also verify the temporary build dependencies used by the KCM compiler.
+          for package in gcc make binutils pkgconf cmake extra-cmake-modules qt6-tools; do
+            if pacman -Si "$package" >/dev/null 2>&1; then
+              printf 'AVAILABLE build-dependency %s\n' "$package"
+            else
+              printf 'MISSING build-dependency %s\n' "$package"
+              missing=1
+            fi
+          done
           test "$missing" -eq 0
           CHROOT
           sudo chroot "$root" /bin/bash -c 'pacman -Si linux >/dev/null && pacman -Si plasma-desktop >/dev/null && pacman -Si sddm >/dev/null && pacman -Si mkinitcpio-archiso >/dev/null'
