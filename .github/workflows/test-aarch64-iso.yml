@@ -8,7 +8,7 @@ on:
 
 permissions:
   actions: read
-  contents: read
+  contents: write
 
 jobs:
   qemu-uefi-smoke-test:
@@ -89,6 +89,19 @@ jobs:
             exit 1
           fi
           echo "UEFI QEMU produced a guest display and no known kernel panic signature."
+
+      - name: Publish tested ARM64 UEFI preview
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: kwos-arm64-preview-${{ github.event.workflow_run.run_number }}
+          target_commitish: ${{ github.event.workflow_run.head_sha }}
+          name: KW OS ARM64 UEFI Preview (build ${{ github.event.workflow_run.run_number }})
+          prerelease: true
+          generate_release_notes: true
+          files: |
+            iso/*.iso
+            iso/SHA256SUMS
 
       - name: Upload ARM64 boot evidence
         if: always()
