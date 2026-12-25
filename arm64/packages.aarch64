@@ -24,6 +24,10 @@ mako
 mkinitcpio
 mkinitcpio-archiso
 networkmanager
+syslinux
+pv
+nbd
+mkinitcpio-nfs-utils
 pipewire
 pipewire-alsa
 pipewire-pulse
