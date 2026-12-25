@@ -180,7 +180,7 @@ jobs:
             echo "mkinitcpio reported errors; refusing to publish this ARM image."
             exit 1
           fi
-          test -s /build/work/aarch64/airootfs/boot/initramfs-linux.img
+          test -s /build/work/aarch64/boot/initramfs-linux.img
           test -n "$(find /build/out -maxdepth 1 -type f -name '*.iso' -print -quit)"
           (cd /build/out && sha256sum *.iso > SHA256SUMS)
           ls -lh /build/out
