@@ -40,6 +40,29 @@ sed -i 's/^iso_name=.*/iso_name="kwos"/' "$PROFILE_DIR/profiledef.sh"
 sed -i 's/^iso_publisher=.*/iso_publisher="KW OS Project"/' "$PROFILE_DIR/profiledef.sh"
 sed -i 's/^iso_application=.*/iso_application="KW OS Live Environment"/' "$PROFILE_DIR/profiledef.sh"
 
+# Brand and shorten the live-media boot menu for both supported firmware paths.
+# Keep the Archiso-generated kernel/initramfs paths and required boot parameters intact.
+if [[ -f "$PROFILE_DIR/efiboot/loader/loader.conf" ]]; then
+  sed -i -E 's/^timeout[[:space:]]+.*/timeout 5/; s/^default[[:space:]]+.*/default 01-archiso-linux.conf/' \\
+    "$PROFILE_DIR/efiboot/loader/loader.conf"
+fi
+if [[ -f "$PROFILE_DIR/efiboot/loader/entries/01-archiso-linux.conf" ]]; then
+  sed -i -E 's/^title[[:space:]]+.*/title    KW OS Live (UEFI)/' \\
+    "$PROFILE_DIR/efiboot/loader/entries/01-archiso-linux.conf"
+fi
+if [[ -f "$PROFILE_DIR/syslinux/archiso_sys.cfg" ]]; then
+  sed -i -E 's/^TIMEOUT[[:space:]]+.*/TIMEOUT 50/' \\
+    "$PROFILE_DIR/syslinux/archiso_sys.cfg"
+fi
+if [[ -f "$PROFILE_DIR/syslinux/archiso_head.cfg" ]]; then
+  sed -i -E 's/^MENU TITLE.*/MENU TITLE KW OS | Power without clutter/; s/#9033ccff/#90a855f7/' \\
+    "$PROFILE_DIR/syslinux/archiso_head.cfg"
+fi
+if [[ -f "$PROFILE_DIR/syslinux/archiso_sys-linux.cfg" ]]; then
+  sed -i -E 's/MENU LABEL Arch Linux install medium.*/MENU LABEL KW OS Live (BIOS)/; s/Boot the Arch Linux install medium on BIOS\./Boot KW OS live environment on BIOS./' \\
+    "$PROFILE_DIR/syslinux/archiso_sys-linux.cfg"
+fi
+
 # Add the KW OS package selection without discarding Archiso's required packages.
 cat "$ROOT_DIR/iso/packages.x86_64" >> "$PROFILE_DIR/packages.x86_64"
 # Remove large optional rescue/VM packages inherited from Archiso releng.
