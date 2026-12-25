@@ -1,0 +1,99 @@
+name: Boot-test KW OS ARM64 ISO
+
+on:
+  workflow_run:
+    workflows: ["Build KW OS ARM64 ISO"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  qemu-uefi-smoke-test:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    name: Boot ARM64 ISO in UEFI QEMU
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - name: Download ISO artifact from build run
+        uses: actions/download-artifact@v4
+        with:
+          name: kw-os-arm64-uefi-iso
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: iso
+
+      - name: Install QEMU and UEFI firmware
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-arm qemu-efi-aarch64 tesseract-ocr
+          command -v qemu-system-aarch64
+          find /usr/share -type f \( -iname '*AAVMF*CODE*.fd' -o -iname '*QEMU_EFI*.fd' \) -print
+          test -n "$(find iso -maxdepth 1 -type f -name '*.iso' -print -quit)"
+
+      - name: Boot the ISO with ARM UEFI
+        shell: bash
+        run: |
+          set -euo pipefail
+          ISO="$(find iso -maxdepth 1 -type f -name '*.iso' -print -quit)"
+          UEFI="$(find /usr/share -type f \( -iname '*AAVMF*CODE*.fd' -o -iname '*QEMU_EFI*.fd' \) | head -n1)"
+          test -n "$UEFI"
+          qemu-system-aarch64 \
+            -machine virt -cpu max -m 4096 -smp 4 \
+            -bios "$UEFI" \
+            -drive if=none,id=cdrom,media=cdrom,readonly=on,file="$ISO",format=raw \
+            -device virtio-scsi-pci,id=scsi0 \
+            -device scsi-cd,drive=cdrom,bus=scsi0.0 \
+            -display vnc=127.0.0.1:1 \
+            -monitor unix:/tmp/kwos-qemu-monitor,server,nowait \
+            -serial file:/tmp/kwos-qemu-serial.log \
+            -no-reboot -no-shutdown \
+            >/tmp/kwos-qemu.log 2>&1 &
+          QEMU_PID=$!
+          cleanup() { kill "$QEMU_PID" 2>/dev/null || true; }
+          trap cleanup EXIT
+          sleep 120
+          python3 - <<'PY'
+          import socket, time
+          s=socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+          for _ in range(20):
+              try:
+                  s.connect("/tmp/kwos-qemu-monitor")
+                  break
+              except OSError:
+                  time.sleep(1)
+          else:
+              raise SystemExit("QEMU monitor did not become available")
+          s.settimeout(2)
+          try:
+              s.recv(4096)
+          except OSError:
+              pass
+          s.sendall(b"screendump /tmp/kwos-arm64-boot.ppm\\n")
+          time.sleep(2)
+          s.close()
+          PY
+          test -s /tmp/kwos-arm64-boot.ppm
+          tesseract /tmp/kwos-arm64-boot.ppm stdout 2>/dev/null | tee /tmp/kwos-arm64-screen.txt
+          grep -Eiq 'KW OS|Arch Linux|Plasma|SDDM' /tmp/kwos-arm64-screen.txt
+          if grep -Eiq 'Kernel panic|Unable to mount root|VFS: Unable' /tmp/kwos-qemu-serial.log; then
+            echo "Kernel failure detected in ARM64 QEMU boot."
+            exit 1
+          fi
+          echo "UEFI QEMU produced a guest display and no known kernel panic signature."
+
+      - name: Upload ARM64 boot evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kw-os-arm64-qemu-boot-evidence
+          path: |
+            /tmp/kwos-arm64-boot.ppm
+            /tmp/kwos-arm64-screen.txt
+            /tmp/kwos-qemu-serial.log
+            /tmp/kwos-qemu.log
+          if-no-files-found: ignore
+          retention-days: 7
