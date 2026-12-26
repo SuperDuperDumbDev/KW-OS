@@ -1,4 +1,5 @@
 name: Build KW OS ARM64 ISO
+# Rebuild after hardening the ARM64 UEFI boot smoke test.
 
 on:
   workflow_dispatch:
