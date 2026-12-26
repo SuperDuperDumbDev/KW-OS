@@ -50,8 +50,6 @@ jobs:
             -device qemu-xhci,id=xhci \
             -drive if=none,id=usbboot,readonly=on,file="$ISO",format=raw \
             -device usb-storage,drive=usbboot,bootindex=1 \
-            -netdev user,id=net0 \
-            -device virtio-net-pci,netdev=net0 \
             -display vnc=127.0.0.1:1 \
             -monitor unix:/tmp/kwos-qemu-monitor,server,nowait \
             -serial file:/tmp/kwos-qemu-serial.log \
@@ -60,6 +58,22 @@ jobs:
           QEMU_PID=$!
           cleanup() { kill "$QEMU_PID" 2>/dev/null || true; }
           trap cleanup EXIT
+          # Detect QEMU startup errors immediately instead of waiting for the boot timeout.
+          for _ in $(seq 1 30); do
+            if ! kill -0 "$QEMU_PID" 2>/dev/null; then
+              cat /tmp/kwos-qemu.log
+              cat /tmp/kwos-qemu-serial.log
+              exit 1
+            fi
+            [[ -S /tmp/kwos-qemu-monitor ]] && break
+            sleep 1
+          done
+          if [[ ! -S /tmp/kwos-qemu-monitor ]]; then
+            cat /tmp/kwos-qemu.log
+            echo "QEMU monitor socket was not created."
+            exit 1
+          fi
+          # Allow firmware, bootloader, kernel and live desktop to start.
           sleep 180
           python3 - <<'PY'
           import socket, time
