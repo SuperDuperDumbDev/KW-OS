@@ -24,6 +24,7 @@ mako
 mkinitcpio
 mkinitcpio-archiso
 networkmanager
+zram-generator
 pv
 nbd
 mkinitcpio-nfs-utils
