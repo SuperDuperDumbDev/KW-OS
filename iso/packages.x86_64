@@ -9,6 +9,7 @@ sddm
 konsole
 dolphin
 networkmanager
+zram-generator
 plasma-nm
 hyprland
 xdg-desktop-portal-hyprland
