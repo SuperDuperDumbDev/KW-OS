@@ -1,4 +1,5 @@
 name: Build KW OS ARM64 ISO
+# Rebuild with the corrected UEFI smoke-test configuration.
 # Rebuild after hardening the ARM64 UEFI boot smoke test.
 
 on:
