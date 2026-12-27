@@ -73,31 +73,35 @@ jobs:
             echo "QEMU monitor socket was not created."
             exit 1
           fi
-          # Allow firmware, bootloader, kernel and live desktop to start.
-          sleep 180
+          # Poll the guest display and record time-to-desktop instead of sleeping blindly.
           python3 - <<'PY'
-          import socket, time
-          s=socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-          for _ in range(20):
-              try:
-                  s.connect("/tmp/kwos-qemu-monitor")
-                  break
-              except OSError:
-                  time.sleep(1)
-          else:
-              raise SystemExit("QEMU monitor did not become available")
-          s.settimeout(2)
-          try:
-              s.recv(4096)
-          except OSError:
-              pass
-          s.sendall(b"screendump /tmp/kwos-arm64-boot.ppm\n")
-          time.sleep(2)
-          s.close()
+          import os, socket, subprocess, time
+          sock=socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+          sock.connect("/tmp/kwos-qemu-monitor")
+          sock.settimeout(3)
+          try: sock.recv(4096)
+          except OSError: pass
+          start=time.monotonic()
+          deadline=start+180
+          found=False
+          while time.monotonic()<deadline:
+              sock.sendall(b"screendump /tmp/kwos-arm64-boot.ppm\\n")
+              time.sleep(2)
+              if os.path.exists("/tmp/kwos-arm64-boot.ppm"):
+                  text=subprocess.run(["tesseract","/tmp/kwos-arm64-boot.ppm","stdout"],capture_output=True,text=True).stdout
+                  if "Power without clutter" in text or "Plasma" in text:
+                      elapsed=time.monotonic()-start
+                      open("/tmp/kwos-arm64-screen.txt","w").write(text)
+                      open("/tmp/kwos-arm64-boot-time.txt","w").write(f"Time to desktop: {elapsed:.1f} seconds\\n")
+                      print(f"KW OS ARM64 desktop detected after {elapsed:.1f} seconds.")
+                      found=True
+                      break
+              time.sleep(3)
+          sock.close()
+          if not found:
+              raise SystemExit("KW OS desktop was not detected within 180 seconds.")
           PY
-          test -s /tmp/kwos-arm64-boot.ppm
-          tesseract /tmp/kwos-arm64-boot.ppm stdout 2>/dev/null | tee /tmp/kwos-arm64-screen.txt
-          grep -Eiq 'Power without clutter|Plasma' /tmp/kwos-arm64-screen.txt
+          cat /tmp/kwos-arm64-boot-time.txt
           if grep -Eiq 'Kernel panic|Unable to mount root|VFS: Unable' /tmp/kwos-qemu-serial.log; then
             echo "Kernel failure detected in ARM64 QEMU boot."
             exit 1
@@ -125,6 +129,7 @@ jobs:
           path: |
             /tmp/kwos-arm64-boot.ppm
             /tmp/kwos-arm64-screen.txt
+            /tmp/kwos-arm64-boot-time.txt
             /tmp/kwos-arm64-boot-time.txt
             /tmp/kwos-qemu-serial.log
             /tmp/kwos-qemu.log
