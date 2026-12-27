@@ -1,0 +1,14 @@
+[Compositing]
+AnimationSpeed=2
+MaxFPS=60
+
+[Effect-Blur]
+BlurEnabled=false
+
+[Effect-Contrast]
+ContrastEnabled=false
+
+[Plugins]
+blurEnabled=false
+contrastEnabled=false
+kwin4_effect_translucencyEnabled=false
