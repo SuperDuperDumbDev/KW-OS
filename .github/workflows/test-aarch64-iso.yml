@@ -46,7 +46,7 @@ jobs:
             -machine virt,gic-version=3 -cpu max -m 4096 -smp 4 \
             -drive if=pflash,format=raw,unit=0,file=/usr/share/AAVMF/AAVMF_CODE.fd,readonly=on \
             -drive if=pflash,format=raw,unit=1,file=/tmp/kwos-arm64-vars.fd \
-            -device virtio-gpu-pci \
+            -device virtio-gpu-pci,disable-legacy=on \
             -device qemu-xhci,id=xhci \
             -drive if=none,id=usbboot,readonly=on,file="$ISO",format=raw \
             -device usb-storage,drive=usbboot,bootindex=1 \
@@ -125,6 +125,7 @@ jobs:
           path: |
             /tmp/kwos-arm64-boot.ppm
             /tmp/kwos-arm64-screen.txt
+            /tmp/kwos-arm64-boot-time.txt
             /tmp/kwos-qemu-serial.log
             /tmp/kwos-qemu.log
           if-no-files-found: ignore
