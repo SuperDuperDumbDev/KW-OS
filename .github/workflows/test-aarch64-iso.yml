@@ -85,14 +85,14 @@ jobs:
           deadline=start+180
           found=False
           while time.monotonic()<deadline:
-              sock.sendall(b"screendump /tmp/kwos-arm64-boot.ppm\\n")
+              sock.sendall(b"screendump /tmp/kwos-arm64-boot.ppm\n")
               time.sleep(2)
               if os.path.exists("/tmp/kwos-arm64-boot.ppm"):
                   text=subprocess.run(["tesseract","/tmp/kwos-arm64-boot.ppm","stdout"],capture_output=True,text=True).stdout
                   if "Power without clutter" in text or "Plasma" in text:
                       elapsed=time.monotonic()-start
                       open("/tmp/kwos-arm64-screen.txt","w").write(text)
-                      open("/tmp/kwos-arm64-boot-time.txt","w").write(f"Time to desktop: {elapsed:.1f} seconds\\n")
+                      open("/tmp/kwos-arm64-boot-time.txt","w").write(f"Time to desktop: {elapsed:.1f} seconds\n")
                       print(f"KW OS ARM64 desktop detected after {elapsed:.1f} seconds.")
                       found=True
                       break
