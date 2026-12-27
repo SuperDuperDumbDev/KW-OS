@@ -1,0 +1,5 @@
+[Basic Settings]
+Indexing-Enabled=false
+
+[General]
+exclude filters=*~,*.part,*.o,*.so,*.a
