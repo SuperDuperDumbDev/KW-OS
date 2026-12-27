@@ -43,7 +43,7 @@ jobs:
           ISO="$(find iso -maxdepth 1 -type f -name '*.iso' -print -quit)"
           cp /usr/share/AAVMF/AAVMF_VARS.fd /tmp/kwos-arm64-vars.fd
           qemu-system-aarch64 \
-            -machine virt,gic-version=3 -cpu max -m 4096 -smp 4 \
+            -machine virt,gic-version=3 -cpu max -m 4096 -smp 4 -nic none \
             -drive if=pflash,format=raw,unit=0,file=/usr/share/AAVMF/AAVMF_CODE.fd,readonly=on \
             -drive if=pflash,format=raw,unit=1,file=/tmp/kwos-arm64-vars.fd \
             -device ramfb \
